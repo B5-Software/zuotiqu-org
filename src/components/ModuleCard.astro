@@ -7,40 +7,138 @@ interface Props {
 
 const { module } = Astro.props;
 const isLive = module.status === 'live';
+
+const iconPaths: Record<SiteModule['id'], string> = {
+  wiki: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  chaogang: '<path d="M18 4H6l6 8-6 8h12"/>',
+  restart: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+  run: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  gaokao: '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>',
+  zhiyaoxuebusi: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  card: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h3"/><path d="M15 12h3"/><path d="M7 16h10"/>',
+  wrongbook: '<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v0H9Z"/><path d="m10 12 4 4"/><path d="m14 12-4 4"/>',
+  omr: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h2"/><path d="M14 8h2"/><path d="M8 12h2"/><path d="M14 12h2"/><path d="M8 16h8"/>',
+};
 ---
 
-<a class="card" href={module.href} aria-disabled={!isLive} target={module.external ? '_blank' : undefined} rel={module.external ? 'noopener noreferrer' : undefined}>
-  <h3>{module.title}</h3>
-  <p class="muted">{module.summary}</p>
-  <span class="tag">{module.external ? '前往游戏 ↗' : isLive ? '开放' : '施工中'}</span>
+<a
+  class="card"
+  href={module.href}
+  aria-disabled={!isLive}
+  target={module.external ? '_blank' : undefined}
+  rel={module.external ? 'noopener noreferrer' : undefined}
+>
+  <div class="card-top">
+    <span class="card-code">{module.code}</span>
+    <span class="tag">{module.badge}</span>
+  </div>
+
+  <div class="card-title-row">
+    <svg
+      class="card-icon"
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      set:html={iconPaths[module.id]}
+    />
+    <h3>{module.title}</h3>
+  </div>
+
+  <p class="card-summary">{module.summary}</p>
+
+  <div class="card-foot">
+    <span class="card-cta">{module.external ? '前往外部模拟 ↗' : isLive ? '翻开此卷 →' : '命题中'}</span>
+  </div>
 </a>
 
 <style>
   .card {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-4);
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
     background: var(--card);
-    border: 1.5px solid var(--ink);
+    border: 1px solid var(--rule-strong);
+    border-top: 3px solid var(--ink);
     border-radius: var(--radius);
     box-shadow: var(--shadow);
     color: var(--ink);
     text-decoration: none;
-    transition: transform 0.1s ease;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-top-color 0.14s ease;
   }
 
   .card:hover {
-    transform: translateY(-2px) rotate(-0.4deg);
+    transform: translate(-2px, -3px);
+    box-shadow: var(--shadow-lg);
+    border-top-color: var(--red);
     color: var(--ink);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .card-code {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 0.85rem;
+    color: var(--red);
+    letter-spacing: 0.08em;
+  }
+
+  .card-title-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .card-icon {
+    color: var(--red);
+    flex-shrink: 0;
   }
 
   .card h3 {
     margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
   }
 
-  .card p {
+  .card-summary {
     margin: 0;
     flex: 1;
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    line-height: 1.65;
+  }
+
+  .card-foot {
+    padding-top: var(--space-2);
+    border-top: 1px dashed var(--rule);
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .card-cta {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--blue);
+    transition: color 0.14s ease, transform 0.14s ease;
+  }
+
+  .card:hover .card-cta {
+    color: var(--red);
+    transform: translateX(2px);
   }
 </style>

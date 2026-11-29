@@ -1,47 +1,121 @@
 :root {
-  --paper: #fbf8ef;
-  --paper-2: #f3eee0;
-  --card: #fffdf7;
-  --ink: #1f2430;
-  --ink-soft: #4a5263;
-  --line: rgba(46, 92, 184, 0.14);
-  --line-strong: rgba(46, 92, 184, 0.3);
-  --red: #c8232c;
-  --red-soft: rgba(200, 35, 44, 0.1);
-  --blue: #2e5cb8;
-  --blue-soft: rgba(46, 92, 184, 0.1);
-  --yellow: #ffd23f;
-  --green: #2f7d4a;
-  --warn-bg: #fff3c4;
-  --radius: 8px;
-  --radius-sm: 4px;
-  --shadow: 0 2px 0 rgba(31, 36, 48, 0.08), 0 8px 18px rgba(31, 36, 48, 0.06);
-  --max: 960px;
-  --font-body: 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
-  --font-hand: 'Kaiti SC', 'STKaiti', 'KaiTi', 'Noto Serif SC', serif;
-  --font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  /* Archival Exam Paper Stock */
+  --paper: #f6f2e7;
+  --paper-2: #ece6d6;
+  --paper-3: #e3dbc7;
+  --card: #fcfbf7;
+  --card-elevated: #ffffff;
+
+  /* Ink & Rules */
+  --ink: #181a1f;
+  --ink-soft: #4e5461;
+  --ink-faint: #7d8390;
+  --rule: rgba(24, 26, 31, 0.14);
+  --rule-strong: rgba(24, 26, 31, 0.78);
+  --line: rgba(30, 75, 143, 0.065);
+  --line-strong: rgba(30, 75, 143, 0.22);
+
+  /* Editorial Ink Accents */
+  --red: #b91c22;
+  --red-deep: #881217;
+  --red-soft: rgba(185, 28, 34, 0.085);
+  --blue: #1e4b8f;
+  --blue-soft: rgba(30, 75, 143, 0.085);
+  --graphite: #2e3440;
+  --gold: #b45309;
+  --yellow: #f6c445;
+  --green: #1e6b45;
+  --green-soft: rgba(30, 107, 69, 0.1);
+  --warn-bg: #fdf3d7;
+
+  /* Layout & Geometry */
+  --radius: 6px;
+  --radius-sm: 3px;
+  --shadow-sm: 2px 2px 0 rgba(24, 26, 31, 0.12);
+  --shadow: 4px 4px 0 rgba(24, 26, 31, 0.12), 0 12px 28px rgba(24, 26, 31, 0.06);
+  --shadow-lg: 6px 6px 0 rgba(24, 26, 31, 0.14), 0 18px 40px rgba(24, 26, 31, 0.08);
+  --max: 1160px;
+
+  /* Typography */
+  --font-display: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  --font-hand: var(--font-display);
+  --font-body: 'Noto Sans SC', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  /* Spacing */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
+  --space-5: 1.25rem;
   --space-6: 1.5rem;
-  --space-8: 2rem;
+  --space-8: 2.25rem;
+  --space-10: 3rem;
+}
+
+/* 深夜台灯模式 — 手动切换或系统暗色 */
+:root[data-theme='dark'] {
+  --paper: #14161b;
+  --paper-2: #1b1e26;
+  --paper-3: #232732;
+  --card: #1d2029;
+  --card-elevated: #242834;
+
+  --ink: #efece4;
+  --ink-soft: #b8bcc8;
+  --ink-faint: #848a99;
+  --rule: rgba(239, 236, 228, 0.14);
+  --rule-strong: rgba(239, 236, 228, 0.45);
+  --line: rgba(120, 155, 220, 0.075);
+  --line-strong: rgba(120, 155, 220, 0.24);
+
+  --red: #f05d63;
+  --red-deep: #c93b41;
+  --red-soft: rgba(240, 93, 99, 0.14);
+  --blue: #7aa7f7;
+  --blue-soft: rgba(122, 167, 247, 0.14);
+  --graphite: #d8dee9;
+  --gold: #f59e0b;
+  --yellow: #f5c84c;
+  --green: #4ade80;
+  --green-soft: rgba(74, 222, 128, 0.12);
+  --warn-bg: #312714;
+
+  --shadow-sm: 2px 2px 0 rgba(0, 0, 0, 0.45);
+  --shadow: 4px 4px 0 rgba(0, 0, 0, 0.45), 0 12px 28px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 6px 6px 0 rgba(0, 0, 0, 0.5), 0 18px 40px rgba(0, 0, 0, 0.45);
 }
 
 @media (prefers-color-scheme: dark) {
   :root[data-theme='auto'] {
-    --paper: #161a22;
-    --paper-2: #1d222c;
-    --card: #222835;
-    --ink: #eef0f5;
-    --ink-soft: #b5bccb;
-    --line: rgba(140, 170, 230, 0.12);
-    --line-strong: rgba(140, 170, 230, 0.28);
-    --red: #ff6b72;
-    --red-soft: rgba(255, 107, 114, 0.14);
-    --blue: #8fb2ff;
-    --blue-soft: rgba(143, 178, 255, 0.14);
-    --warn-bg: #3d3516;
-    --shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+    --paper: #14161b;
+    --paper-2: #1b1e26;
+    --paper-3: #232732;
+    --card: #1d2029;
+    --card-elevated: #242834;
+
+    --ink: #efece4;
+    --ink-soft: #b8bcc8;
+    --ink-faint: #848a99;
+    --rule: rgba(239, 236, 228, 0.14);
+    --rule-strong: rgba(239, 236, 228, 0.45);
+    --line: rgba(120, 155, 220, 0.075);
+    --line-strong: rgba(120, 155, 220, 0.24);
+
+    --red: #f05d63;
+    --red-deep: #c93b41;
+    --red-soft: rgba(240, 93, 99, 0.14);
+    --blue: #7aa7f7;
+    --blue-soft: rgba(122, 167, 247, 0.14);
+    --graphite: #d8dee9;
+    --gold: #f59e0b;
+    --yellow: #f5c84c;
+    --green: #4ade80;
+    --green-soft: rgba(74, 222, 128, 0.12);
+    --warn-bg: #312714;
+
+    --shadow-sm: 2px 2px 0 rgba(0, 0, 0, 0.45);
+    --shadow: 4px 4px 0 rgba(0, 0, 0, 0.45), 0 12px 28px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 6px 6px 0 rgba(0, 0, 0, 0.5), 0 18px 40px rgba(0, 0, 0, 0.45);
   }
 }

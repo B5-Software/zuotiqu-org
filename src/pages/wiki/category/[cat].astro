@@ -17,16 +17,41 @@ const entries = (await getCollection('wiki', (e) => e.data.category === cat)).so
   <nav class="crumbs" aria-label="面包屑">
     <a href="/wiki">黑话 Wiki</a>
     <span aria-hidden="true">/</span>
-    <span>{cat}</span>
+    <span>{cat}类</span>
   </nav>
-  <h1>{cat}类词条</h1>
-  <p class="muted">共 {entries.length} 条</p>
+
+  <header class="page-head">
+    <p class="page-kicker">卷一 · 分类索引</p>
+    <h1>{cat}类词条</h1>
+    <p class="lead">当前分类共收录 {entries.length} 个词条。</p>
+  </header>
+
+  <nav class="chips" aria-label="切换分类">
+    <a class="chip" href="/wiki">全部词条</a>
+    {
+      WIKI_CATEGORIES.map((c) => (
+        <a class={`chip ${c === cat ? 'active' : ''}`} href={`/wiki/category/${c}`}>
+          {c}
+        </a>
+      ))
+    }
+  </nav>
+
   <ul class="entries">
     {
-      entries.map((e) => (
+      entries.map((e, idx) => (
         <li>
-          <a class="term" href={`/wiki/${e.id}`}>{e.data.term}</a>
-          <p class="muted">{e.data.definition}</p>
+          <a class="entry-card" href={`/wiki/${e.id}`}>
+            <div class="entry-top">
+              <span class="entry-num">#{String(idx + 1).padStart(2, '0')}</span>
+              <span class="tag">{e.data.category}</span>
+            </div>
+            <h2 class="term">{e.data.term}</h2>
+            {e.data.aliases.length > 0 && (
+              <p class="aliases">又作：{e.data.aliases.slice(0, 3).join(' · ')}</p>
+            )}
+            <p class="def">{e.data.definition}</p>
+          </a>
         </li>
       ))
     }
@@ -35,34 +60,98 @@ const entries = (await getCollection('wiki', (e) => e.data.category === cat)).so
 
 <style>
   .crumbs {
-    font-size: 0.9rem;
+    display: flex;
+    gap: var(--space-2);
+    font-size: 0.88rem;
     color: var(--ink-soft);
+    margin-bottom: var(--space-3);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-5);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 0.84rem;
+    text-decoration: none;
+  }
+
+  .chip:hover,
+  .chip.active {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
   }
 
   .entries {
     list-style: none;
     padding: 0;
+    margin: 0;
     display: grid;
-    gap: var(--space-3);
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   }
 
-  .entries li {
+  .entry-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
     background: var(--card);
-    border: 1.5px solid var(--ink);
+    border: 1px solid var(--rule-strong);
     border-radius: var(--radius);
-    padding: var(--space-3) var(--space-4);
-    box-shadow: var(--shadow);
+    box-shadow: var(--shadow-sm);
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
   }
 
-  .entries p {
-    margin: var(--space-1) 0 0;
+  .entry-card:hover {
+    transform: translate(-1px, -2px);
+    box-shadow: var(--shadow);
+    border-color: var(--red);
+    color: var(--ink);
+  }
+
+  .entry-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .entry-num {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--ink-faint);
   }
 
   .term {
-    font-family: var(--font-hand);
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: var(--ink);
-    text-decoration: none;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.28rem;
+    font-weight: 900;
+  }
+
+  .aliases {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--blue);
+  }
+
+  .def {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
   }
 </style>

@@ -1,25 +1,52 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import GaokaoSubnav from '../../components/GaokaoSubnav.astro';
 ---
 
 <BaseLayout
-  title="陕西2026高校录取实录查询"
-  description="按陕西2026年高考物理、历史分数或位次，检索高校招生办公室公布的真实专业组和专业录取记录。逐条显示出处与同分位次范围。"
+  title="陕西2026高校录取实录与全国高校检索"
+  description="按陕西2026年高考物理、历史分数或位次，检索高校招生办公室公布的真实专业组和专业录取记录，并支持全国3,240所高校索引联动与2026一分一段位次换算。"
 >
   <header class="page-head">
+    <p class="page-kicker">卷五 · 陕西 2026 录取实录 × 全国 3,240 所高校检索</p>
     <h1>陕西高校录取实录 · 2026</h1>
-    <p class="lead">真实高校招生公告 × 陕西官方一分一段表。按<strong>生源省份陕西</strong>、科类、分数／位次和关键词查专业组与专业录取记录，支持收藏和导出研究清单。</p>
-    <p class="muted"><a href="/gaokao/ranks">陕西官方位次查询</a> · <a href="/gaokao/sources">全国31省资料</a> · <a href="/gaokao">返回志愿研究工作台</a></p>
+    <p class="lead">
+      真实高校招生公告 × 陕西官方一分一段表 × 全国 3,240 所高校名录。上方筛选已机读入库的 8 校 180 条官方明细，下方可同步检索全国所有 3,240 所高校的官方入口与研究状态，或用 2026 陕西一分一段表批量换算官网查到的分数。
+    </p>
   </header>
 
+  <GaokaoSubnav active="records" />
+
   <div class="warn" role="note">
-    <strong>历史样本，并非正式填报建议。</strong> 当前是2026年8所高校的非全量录取公告，不能由此推断2027录取概率。
+    <strong>数据口径说明：</strong>目前已完成逐条核对并机读入库的是 8 所高校 180 条 2026 年本科批官方公告样本；其余全国 3,240 所高校已接入真实基本名录与阳光高考／省考试院查询通道，<strong>未收齐官方原文前绝不编造分数线</strong>。
     <strong>专业组投档线、专业组录取最低分、具体专业录取最低分是不同统计口径。</strong>
-    最低分只表示对应年份曾出现的结果；专业组代码、专业招生计划、选科要求、体检要求须以报考年份官方目录与招生章程为准。
   </div>
 
+  <!-- 2026 陕西省控线参考条 -->
+  <section class="panel control-strip" aria-label="2026 陕西普通类本科控制分数线参考">
+    <div class="control-item">
+      <span>2026 物理 · 特控线</span>
+      <strong>451 分</strong>
+    </div>
+    <div class="control-item">
+      <span>2026 物理 · 本科线</span>
+      <strong>376 分</strong>
+    </div>
+    <div class="control-item">
+      <span>2026 历史 · 特控线</span>
+      <strong>462 分</strong>
+    </div>
+    <div class="control-item">
+      <span>2026 历史 · 本科线</span>
+      <strong>385 分</strong>
+    </div>
+  </section>
+
   <section class="panel form-panel" aria-labelledby="form-title">
-    <h2 id="form-title">查询条件</h2>
+    <div class="panel-header-line">
+      <h2 id="form-title">查询条件（同步筛选已录明细与全国 3,240 所高校）</h2>
+      <span class="tag tag-green">本地演算 · 不上传</span>
+    </div>
     <div class="filters">
       <label>首选科目
         <select id="hist-track">
@@ -36,8 +63,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       <label><span id="hist-value-label">2026高考分数（可不填）</span>
         <input id="hist-value" type="number" min="0" max="750" step="1" inputmode="numeric" placeholder="例如 550" />
       </label>
-      <label>查询院校／专业
-        <input id="hist-keyword" type="search" placeholder="如 生物、医学、电气、华北" autocomplete="off" />
+      <label>查询院校／专业／城市
+        <input id="hist-keyword" type="search" placeholder="如 清华、西安交大、生物、华北" autocomplete="off" />
       </label>
       <label>记录口径
         <select id="hist-unit">
@@ -59,37 +86,86 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       <label class="inline-check"><input id="hist-chemistry" type="checkbox" /> 我已选择化学（仅核查已明确公布要求的组）</label>
       <label class="inline-check"><input id="hist-above" type="checkbox" /> 只看2026年最低分不高于我的分数／位次的记录</label>
     </div>
-    <p class="muted small">输入留空可浏览全部样本。若用位次输入，请输入<strong>陕西2026年同一科类</strong>的位次；2027位次仅能作初步历史对照，不代表今年录取门槛。</p>
+    <p class="muted small">输入留空可浏览全部样本。关键词同时联动下方「全国 3,240 所高校索引」。</p>
     <p class="error" id="hist-error" role="alert"></p>
-    <p class="muted" id="hist-loading" role="status">正在读取经校验的录取样本…</p>
+    <p class="muted" id="hist-loading" role="status">正在读取经校验的录取样本与全国高校名录…</p>
+    <div id="hist-score-banner" class="score-banner" hidden aria-live="polite"></div>
   </section>
 
+  <!-- 官方已入库明细 -->
   <section aria-labelledby="result-title" class="results">
-    <h2 id="result-title">官方历史记录</h2>
+    <div class="section-heading">
+      <h2 id="result-title">已入库官方录取明细（8 校 180 条）</h2>
+      <span class="section-num">VERIFIED RECORDS</span>
+    </div>
     <p class="muted" id="hist-count" aria-live="polite"></p>
     <div id="hist-list" class="entry-list"></div>
-    <button class="btn show-more" id="hist-more" type="button" hidden>再显示30条</button>
+    <button class="btn show-more" id="hist-more" type="button" hidden>再显示 30 条</button>
   </section>
 
+  <!-- 全国 3,240 所高校联动检索区 -->
+  <section aria-labelledby="all-schools-title" class="results" id="hist-all-schools">
+    <div class="section-heading">
+      <h2 id="all-schools-title">全国所有高校 · 陕西报考与查询入口（3,240 所）</h2>
+      <span class="section-num">ALL 3,240 UNIVERSITIES</span>
+    </div>
+    <div class="panel all-schools-bar">
+      <div class="scope-pills" id="hist-school-scope" role="group" aria-label="高校范围快选">
+        <button type="button" class="scope-pill" data-scope="all" aria-pressed="true">全部高校</button>
+        <button type="button" class="scope-pill" data-scope="shaanxi" aria-pressed="false">陕西省内高校</button>
+        <button type="button" class="scope-pill" data-scope="elite" aria-pressed="false">985 / 211 / 双一流</button>
+        <button type="button" class="scope-pill" data-scope="verified" aria-pressed="false">已录明细 8 校</button>
+      </div>
+      <p class="muted small" id="hist-school-count" aria-live="polite"></p>
+    </div>
+    <div id="hist-school-list" class="entry-list"></div>
+    <button class="btn show-more" id="hist-school-more" type="button" hidden>再显示 24 所高校</button>
+  </section>
+
+  <!-- 官方分数本地批量换算位次工具 -->
+  <section class="panel import-panel" id="hist-import-panel" aria-labelledby="batch-title">
+    <details>
+      <summary id="batch-title">官方分数批量换算 2026 陕西位次（把官网查到的任意高校分数粘贴到这里）</summary>
+      <p class="muted small batch-desc">
+        每行一条，用逗号、制表符或空格分隔：<code>学校名称, 科类(物理/历史，可省略), 分数, 专业或组别(可选)</code>。全部在浏览器本地对照 2026 陕西一分一段表计算，不上传服务器。
+      </p>
+      <textarea
+        id="hist-batch-input"
+        rows="4"
+        placeholder="示例：&#10;西安交通大学, 物理, 645, 工科试验班&#10;西北大学, 历史, 578, 汉语言文学"
+      ></textarea>
+      <div class="batch-actions">
+        <button class="btn btn-primary small-btn" id="hist-batch-run" type="button">换算 2026 官方位次</button>
+        <button class="btn small-btn" id="hist-batch-add-all" type="button" hidden>全部加入研究清单</button>
+      </div>
+      <div id="hist-batch-out" class="batch-out" aria-live="polite"></div>
+    </details>
+  </section>
+
+  <!-- 我的研究清单 -->
   <section class="panel saved-panel" aria-labelledby="saved-title">
-    <h2 id="saved-title">我的研究清单</h2>
+    <div class="panel-header-line">
+      <h2 id="saved-title">我的研究清单（支持明细 + 任意高校 + 换算记录混合导出）</h2>
+      <span class="tag" id="hist-saved-count">0 条</span>
+    </div>
     <p class="muted small">保存在当前设备的浏览器中，不上传成绩或收藏记录。此清单不能直接作为陕西省填报系统的正式志愿表。</p>
     <p id="hist-saved-empty" class="muted">还没有收藏记录。</p>
     <ol id="hist-saved" class="saved-list"></ol>
-    <button id="hist-export" class="btn" type="button" disabled>导出 CSV（附原始来源）</button>
+    <div class="batch-actions">
+      <button id="hist-export" class="btn btn-primary" type="button" disabled>导出 CSV（附原始来源）</button>
+    </div>
     <p id="hist-export-status" class="muted small" role="status"></p>
   </section>
 
   <section class="panel explainer" aria-labelledby="method-title">
     <h2 id="method-title">数据方法、限制与核查</h2>
     <ol>
-      <li>最低分取自<strong>高校自己的2026年陕西本科招生／录取公告</strong>，不同大学公告只覆盖该校本身，不能宣称全省所有专业已收录。</li>
-      <li>最低分对应的名次范围由<strong>陕西省教育考试院2026普通物理、普通历史一分一段表</strong>求出：同分首位次 = 累计人数 − 本分人数 + 1；末位次 = 累计人数。</li>
-      <li>“达到2026最低分”仅表示分数或位次在该历史样本门槛一侧，<strong>并不表示当年一定会被投档或录取</strong>；2027年招生计划、专业组和考生分布可能改变。</li>
-      <li>只有来源明确给出选科条件的专业组才核验“物理／历史、化学”。专业录取记录缺少正式组别与选科代码，标记为<strong>选科未核实</strong>，不能直接当成可填条目。</li>
-      <li>没有当前年份的全量专业组、招生计划、招生章程和三年可比数据之前，本站不会输出虚假的“录取概率”“保底保证”或自动排序的正式志愿。</li>
+      <li>已入库明细取自<strong>高校自己的 2026 年陕西本科招生／录取公告</strong>；全国 3,240 所高校名录取自教育部《全国高等学校名单》（截至 2026 年 6 月 17 日）及公开军队院校名录。</li>
+      <li>最低分对应的名次范围由<strong>陕西省教育考试院 2026 普通物理、普通历史一分一段表</strong>求出：同分首位次 = 累计人数 − 本分人数 + 1；末位次 = 累计人数。</li>
+      <li>“达到 2026 最低分”仅表示分数或位次在该历史样本门槛一侧，<strong>并不表示当年一定会被投档或录取</strong>；招生计划、专业组和考生分布每年均会变化。</li>
+      <li>没有当前年份的全量专业组、招生计划与招生章程之前，本站不会输出虚假的“录取概率”或“保底保证”。</li>
     </ol>
-    <p><a href="/gaokao/sources">全国考试院资料及政策来源 →</a></p>
+    <p><a href="/gaokao/sources">全国 31 省考试院资料及政策来源 →</a> · <a href="/gaokao/schools">进入全国高校总库（3,240 所） →</a></p>
   </section>
 </BaseLayout>
 
@@ -106,6 +182,31 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     meta: { province: string; year: number; records: number; schools: number; method: string };
     entries: RecordItem[];
   }
+  interface UnivItem {
+    id: number; name: string; code: string | null; authority: string; location: string | null;
+    level: string | null; ownership: string; type: string;
+    is985: boolean; is211: boolean; isDoubleFirstClass: boolean;
+    province: string; provinceCode: string; remark: string | null;
+  }
+  interface RankRow { score: number; count: number; cumulative: number; }
+  interface RankTrack {
+    scoreRows: RankRow[];
+    topBucket: { scoreAtLeast: number; count: number; cumulative: number };
+    bottomBucket: { scoreAtMost: number; countIncludingAbsent: number; cumulative: number };
+  }
+  interface RanksData {
+    tracks: Record<Track, RankTrack>;
+  }
+  interface CustomItem {
+    id: string;
+    school: string;
+    track: Track;
+    score: number;
+    rankFrom: number | null;
+    rankThrough: number | null;
+    label: string;
+  }
+
   const get = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
   const track = get<HTMLSelectElement>('hist-track');
   const mode = get<HTMLSelectElement>('hist-mode');
@@ -120,25 +221,77 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   const count = get<HTMLElement>('hist-count');
   const error = get<HTMLElement>('hist-error');
   const more = get<HTMLButtonElement>('hist-more');
+  const scoreBanner = get<HTMLElement>('hist-score-banner');
+  const schoolListEl = get<HTMLElement>('hist-school-list');
+  const schoolCountEl = get<HTMLElement>('hist-school-count');
+  const schoolMoreBtn = get<HTMLButtonElement>('hist-school-more');
+  const schoolScopeWrap = get<HTMLElement>('hist-school-scope');
+  const batchInput = get<HTMLTextAreaElement>('hist-batch-input');
+  const batchRunBtn = get<HTMLButtonElement>('hist-batch-run');
+  const batchAddAllBtn = get<HTMLButtonElement>('hist-batch-add-all');
+  const batchOut = get<HTMLElement>('hist-batch-out');
   const savedList = get<HTMLElement>('hist-saved');
   const savedEmpty = get<HTMLElement>('hist-saved-empty');
+  const savedCountEl = get<HTMLElement>('hist-saved-count');
   const exportButton = get<HTMLButtonElement>('hist-export');
   const exportStatus = get<HTMLElement>('hist-export-status');
   const loading = get<HTMLElement>('hist-loading');
+
   const KEY = 'zuotiqu-gaokao-2026-shaanxi-research';
+  const CUSTOM_KEY = 'zuotiqu-gaokao-2026-shaanxi-custom';
+  const CONTROL_LINES: Record<Track, { special: number; bachelor: number }> = {
+    物理: { special: 451, bachelor: 376 },
+    历史: { special: 462, bachelor: 385 },
+  };
+
   const htmlEntities: Record<string, string> = {
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   };
   const htm = (s: string | number): string => String(s).replace(/[&<>"']/g, c => htmlEntities[c] ?? c);
   const num = (n: number): string => n.toLocaleString('zh-CN');
+  const norm = (s: string): string => s.replace(/\s+/g, '').replace(/（/g, '(').replace(/）/g, ')').toLocaleLowerCase();
+
   let data: RecordItem[] = [];
+  let universities: UnivItem[] = [];
+  let ranksData: RanksData | null = null;
+  let sampleSchoolQueries = new Map<string, string>();
   let favorites: string[] = [];
+  let customItems: CustomItem[] = [];
+  let batchConverted: CustomItem[] = [];
   let displayed = 30;
+  let schoolDisplayed = 24;
+  let schoolScope: 'all' | 'shaanxi' | 'elite' | 'verified' = 'all';
   let matches: RecordItem[] = [];
+
   try {
     const x = JSON.parse(localStorage.getItem(KEY) || '[]') as unknown;
-    favorites = Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string').slice(0,300) : [];
+    favorites = Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string').slice(0, 300) : [];
   } catch { favorites = []; }
+
+  try {
+    const c = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]') as unknown;
+    customItems = Array.isArray(c) ? c as CustomItem[] : [];
+  } catch { customItems = []; }
+
+  function lookupRank(t: Track, score: number): { rankFrom: number | null; rankThrough: number | null; note: string } {
+    const tr = ranksData?.tracks[t];
+    if (!tr) return { rankFrom: null, rankThrough: null, note: '一分一段表未就绪' };
+    const row = tr.scoreRows.find((r) => r.score === score);
+    if (row) {
+      return {
+        rankFrom: row.cumulative - row.count + 1,
+        rankThrough: row.cumulative,
+        note: `同分 ${num(row.count)} 人`,
+      };
+    }
+    if (score >= tr.topBucket.scoreAtLeast) {
+      return { rankFrom: 1, rankThrough: tr.topBucket.cumulative, note: `${tr.topBucket.scoreAtLeast} 分及以上合并高分档` };
+    }
+    if (score <= tr.bottomBucket.scoreAtMost) {
+      return { rankFrom: null, rankThrough: tr.bottomBucket.cumulative, note: '低分合并档' };
+    }
+    return { rankFrom: null, rankThrough: null, note: '该分档无单列记录' };
+  }
 
   function validInput(): number | null | undefined {
     error.textContent = '';
@@ -150,11 +303,35 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     }
     return n;
   }
+
+  function updateScoreBanner(value: number | null | undefined) {
+    if (value === null || value === undefined || mode.value !== 'score') {
+      scoreBanner.hidden = true;
+      scoreBanner.replaceChildren();
+      return;
+    }
+    const t = track.value as Track;
+    const line = CONTROL_LINES[t];
+    const r = lookupRank(t, value);
+    const tierLabel =
+      value >= line.special
+        ? `高出 2026 ${t}特控线（${line.special}分） ${value - line.special} 分`
+        : value >= line.bachelor
+          ? `过 2026 ${t}本科线（${line.bachelor}分） ${value - line.bachelor} 分（距特控线差 ${line.special - value} 分）`
+          : `低于 2026 ${t}本科线（${line.bachelor}分） ${line.bachelor - value} 分`;
+    const rankStr = r.rankFrom && r.rankThrough ? `${num(r.rankFrom)} ～ ${num(r.rankThrough)}` : r.note;
+    scoreBanner.hidden = false;
+    scoreBanner.innerHTML =
+      `<strong>2026 陕西${htm(t)} ${value} 分对照：</strong>` +
+      `官方位次范围 <code>${htm(rankStr)}</code>（${htm(r.note)}） · ${htm(tierLabel)}`;
+  }
+
   function meetsKnownReq(e: RecordItem): boolean | null {
     if (!e.requiredSubjects) return null;
     const selected = new Set<string>([track.value, ...(chemistry.checked ? ['化学'] : [])]);
     return e.requiredSubjects.every(v => selected.has(v));
   }
+
   function comparison(e: RecordItem, value: number | null): 'above' | 'below' | 'tie' | 'unknown' {
     if (value === null) return 'unknown';
     if (mode.value === 'score') return value >= e.minimumScore ? 'above' : 'below';
@@ -162,14 +339,17 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     if (value > e.rankThrough) return 'below';
     return 'tie';
   }
+
   function difference(e: RecordItem, value: number | null): number {
     if (value === null) return 0;
     return mode.value === 'score' ? Math.abs(value - e.minimumScore) :
       Math.min(Math.abs(value - e.rankFrom), Math.abs(value - e.rankThrough));
   }
+
   function filtering() {
     const value = validInput();
-    if (value === undefined) { list.replaceChildren(); count.textContent = ''; more.hidden=true; return; }
+    updateScoreBanner(value);
+    if (value === undefined) { list.replaceChildren(); count.textContent = ''; more.hidden = true; return; }
     const q = keyword.value.trim().toLocaleLowerCase();
     const selectedTrack = track.value as Track;
     matches = data.filter(e => {
@@ -188,114 +368,380 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     else if (order.value === 'school') matches.sort((a,b)=>a.school.localeCompare(b.school,'zh-CN') || b.minimumScore-a.minimumScore);
     else if (value !== null) matches.sort((a,b)=>difference(a,value)-difference(b,value) || b.minimumScore-a.minimumScore);
     else matches.sort((a,b)=>a.school.localeCompare(b.school,'zh-CN') || b.minimumScore-a.minimumScore);
-    const groups=matches.filter(e=>e.unit==='group').length;
-    count.textContent = `匹配 ${matches.length} 条（专业组 ${groups}、专业录取 ${matches.length-groups}）；已收录 ${data.length} 条、${new Set(data.map(e=>e.school)).size} 所高校。所有数据均为2026陕西样本。`;
-    const rendered=matches.slice(0,displayed);
-    list.innerHTML = rendered.length ? rendered.map(e=>itemHtml(e,value)).join('') :
-      '<p class="muted">没有匹配的记录。请更换关键词或筛选条件；这不代表全省不存在符合条件的学校。</p>';
+    const groups = matches.filter(e=>e.unit==='group').length;
+    count.textContent = `已入库明细命中 ${matches.length} 条（专业组 ${groups}、专业录取 ${matches.length-groups}）；共收录 ${data.length} 条、${new Set(data.map(e=>e.school)).size} 所高校。`;
+    const rendered = matches.slice(0, displayed);
+    list.innerHTML = rendered.length ? rendered.map(e=>itemHtml(e, value)).join('') :
+      '<p class="muted">这 8 所已录明细样本中暂未匹配到记录；请查看下方「全国 3,240 所高校检索」获取官方查分入口。</p>';
     more.hidden = displayed >= matches.length;
   }
+
   function itemHtml(e: RecordItem, value: number | null): string {
     const req = meetsKnownReq(e);
-    const comparisonValue = comparison(e,value);
-    const compText = value===null ? '' :
-      req===false ? '选科要求不符（仅据公布的已知条件）' :
-      comparisonValue==='tie' ? '同分位次范围内，不可判定先后' :
-      comparisonValue==='above' ? '达到2026年该条历史最低分门槛' : '未达到2026年该条历史最低分门槛';
-    const warning = e.unit==='group' ?
-      (req===null ? '这条专业组未核实正式选科要求。' : req ? '已核对本条公告公布的选科条件；仍须核对正式招生目录。' : '本条已公布的选科要求不符，请勿作为可报志愿。') :
+    const comparisonValue = comparison(e, value);
+    const compText = value === null ? '' :
+      req === false ? '选科要求不符（仅据公布的已知条件）' :
+      comparisonValue === 'tie' ? '同分位次范围内，不可判定先后' :
+      comparisonValue === 'above' ? '达到2026年该条历史最低分门槛' : '未达到2026年该条历史最低分门槛';
+    const warning = e.unit === 'group' ?
+      (req === null ? '这条专业组未核实正式选科要求。' : req ? '已核对本条公告公布的选科条件；仍须核对正式招生目录。' : '本条已公布的选科要求不符，请勿作为可报志愿。') :
       '专业录取数据不是专业组投档线；该专业归属组别、具体选科要求尚未核实。';
-    const typeClass=e.unit==='group'?'group':'major';
     return `<article class="entry" data-entry-id="${htm(e.id)}">
-      <div class="entry-top"><h3>${htm(e.school)}</h3><span class="tag">${e.unit==='group'?'院校专业组':'具体专业'}</span></div>
+      <div class="entry-top"><h3>${htm(e.school)}</h3><span class="tag">${e.unit === 'group' ? '院校专业组' : '具体专业'}</span></div>
       <p class="entry-label">${htm(e.label)}</p>
       <div class="entry-stats">
         <div><span>2026年${htm(e.minimumType)}</span><strong>${num(e.minimumScore)} 分</strong></div>
         <div><span>对应同分位次范围</span><strong>${num(e.rankFrom)}–${num(e.rankThrough)}</strong></div>
-        <div><span>2026计划／录取数</span><strong>${e.plan===null?'未记录':num(e.plan)+' 人'}</strong></div>
+        <div><span>2026计划／录取数</span><strong>${e.plan === null ? '未记录' : num(e.plan) + ' 人'}</strong></div>
       </div>
-      ${compText?`<p class="result-note">${htm(compText)}；仅作历史对照，不保证录取。</p>`:''}
-      <p class="muted small">${htm(e.track)} · 2026本科批 · ${e.requiredSubjects?'来源给出要求：'+htm(e.requiredSubjects.join('、')):'选科条件未单独核实'}${e.code?' · 专业组代码 '+htm(e.code):''}</p>
+      ${compText ? `<p class="result-note">${htm(compText)}；仅作历史对照，不保证录取。</p>` : ''}
+      <p class="muted small">${htm(e.track)} · 2026本科批 · ${e.requiredSubjects ? '来源给出要求：' + htm(e.requiredSubjects.join('、')) : '选科条件未单独核实'}${e.code ? ' · 专业组代码 ' + htm(e.code) : ''}</p>
       <p class="muted small"><strong>口径提醒：</strong>${htm(warning)}</p>
       <div class="entry-actions">
         <a href="${htm(e.sourceUrl)}" target="_blank" rel="noopener noreferrer">查高校原始公告 ↗</a>
-        <button class="btn small-btn" type="button" data-favorite="${htm(e.id)}">${favorites.includes(e.id)?'取消收藏':'加入研究清单'}</button>
+        <button class="btn small-btn" type="button" data-favorite="${htm(e.id)}">${favorites.includes(e.id) ? '取消收藏' : '加入研究清单'}</button>
       </div>
     </article>`;
   }
-  function store() {
-    try { localStorage.setItem(KEY, JSON.stringify(favorites)); }
-    catch { exportStatus.textContent = '本机存储不可用；当前页面仍可导出已选条目。'; }
+
+  function hasVerifiedShaanxi(u: UnivItem): string | null {
+    const n = norm(u.name);
+    if (sampleSchoolQueries.has(n)) return sampleSchoolQueries.get(n)!;
+    const base = n.replace(/\(.*?\)/g, '');
+    if (base && sampleSchoolQueries.has(base)) return sampleSchoolQueries.get(base)!;
+    return null;
   }
+
+  function univPriority(u: UnivItem): number {
+    let s = hasVerifiedShaanxi(u) ? 500 : 0;
+    if (u.provinceCode === '61') s += 40;
+    if (u.is985) s += 100;
+    if (u.is211) s += 40;
+    if (u.isDoubleFirstClass) s += 20;
+    if (u.level === '本科') s += 5;
+    return s;
+  }
+
+  function renderAllSchools() {
+    if (!universities.length) return;
+    const q = norm(keyword.value.trim());
+    const filteredSchools = universities.filter((u) => {
+      if (schoolScope === 'shaanxi' && u.provinceCode !== '61') return false;
+      if (schoolScope === 'elite' && !(u.is985 || u.is211 || u.isDoubleFirstClass)) return false;
+      if (schoolScope === 'verified' && !hasVerifiedShaanxi(u)) return false;
+      if (q) {
+        const hay = norm(`${u.name}|${u.province}|${u.location ?? ''}|${u.authority}|${u.code ?? ''}`);
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    filteredSchools.sort((a, b) => univPriority(b) - univPriority(a) || a.id - b.id);
+    const slice = filteredSchools.slice(0, schoolDisplayed);
+    schoolCountEl.textContent = `全国名录命中 ${num(filteredSchools.length)} / ${num(universities.length)} 所高校（当前显示前 ${slice.length} 所）`;
+    schoolMoreBtn.hidden = schoolDisplayed >= filteredSchools.length;
+
+    schoolListEl.innerHTML = slice.length
+      ? slice
+          .map((u) => {
+            const verifiedName = hasVerifiedShaanxi(u);
+            const favId = `univ:${u.id}`;
+            const isSaved = favorites.includes(favId);
+            const tags = [
+              u.is985 ? '<span class="tag tag-red">985</span>' : '',
+              u.is211 ? '<span class="tag tag-red">211</span>' : '',
+              u.isDoubleFirstClass ? '<span class="tag">双一流</span>' : '',
+              u.level ? `<span class="tag">${htm(u.level)}</span>` : `<span class="tag">${htm(u.type)}</span>`,
+              `<span class="tag">${htm(u.ownership)}</span>`,
+            ]
+              .filter(Boolean)
+              .join('');
+
+            return `<article class="entry school-index-card">
+              <div class="entry-top">
+                <h3>${htm(u.name)}</h3>
+                ${verifiedName ? '<span class="tag tag-green">已入库 2026 明细</span>' : '<span class="tag">全国官方名录</span>'}
+              </div>
+              <div class="school-tags-row">${tags}</div>
+              <p class="muted small">${htm(u.province)}${u.location ? ` · ${htm(u.location)}` : ''} · 主管：${htm(u.authority)}${u.code ? ` · 标识码 ${htm(u.code)}` : ''}</p>
+              <p class="muted small">
+                ${
+                  verifiedName
+                    ? '本站已逐条收录该校 2026 陕西官方录取明细。'
+                    : '2026 陕西分专业组最低分明细待补录；请点下方官方入口核查当年投档线与招生计划。'
+                }
+              </p>
+              <div class="entry-actions">
+                ${
+                  verifiedName
+                    ? `<button type="button" class="btn small-btn btn-primary" data-jump-school="${htm(verifiedName)}">查看已录明细 ↑</button>`
+                    : `<a class="btn small-btn" href="https://gaokao.chsi.com.cn/sch/search--ss-on,searchType-1,option-qg,name-${encodeURIComponent(u.name)}.dhtml" target="_blank" rel="noopener noreferrer">阳光高考查分数线 ↗</a>`
+                }
+                <a href="https://www.sneac.com/info/1003/18752.htm" target="_blank" rel="noopener noreferrer">陕西辅助系统指南 ↗</a>
+                <button class="btn small-btn" type="button" data-favorite="${htm(favId)}">${isSaved ? '取消收藏' : '加入研究清单'}</button>
+              </div>
+            </article>`;
+          })
+          .join('')
+      : '<p class="muted">全国名录中未匹配到符合条件的高校。</p>';
+  }
+
+  function store() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(favorites));
+      localStorage.setItem(CUSTOM_KEY, JSON.stringify(customItems));
+    } catch {
+      exportStatus.textContent = '本机存储不可用；当前页面仍可导出已选条目。';
+    }
+  }
+
+  function describeSaved(id: string): { title: string; line: string } | null {
+    if (id.startsWith('univ:')) {
+      const uid = Number(id.slice(5));
+      const u = universities.find((x) => x.id === uid);
+      if (!u) return null;
+      return {
+        title: u.name,
+        line: `${u.name} · ${u.province}${u.location ? `(${u.location})` : ''} · ${u.level ?? u.type}（全国名录待核查当年分数）`,
+      };
+    }
+    if (id.startsWith('custom:')) {
+      const c = customItems.find((x) => x.id === id);
+      if (!c) return null;
+      const rankStr = c.rankFrom && c.rankThrough ? `位次 ${num(c.rankFrom)}–${num(c.rankThrough)}` : '位次待核';
+      return {
+        title: c.school,
+        line: `${c.school} · ${c.label || '自填官网分数'}（${c.track}，${c.score}分，${rankStr}）`,
+      };
+    }
+    const e = data.find((x) => x.id === id);
+    if (!e) return null;
+    return {
+      title: e.school,
+      line: `${e.school} · ${e.label}（${e.track}，${e.minimumScore}分，位次 ${num(e.rankFrom)}–${num(e.rankThrough)}）`,
+    };
+  }
+
   function renderSaved() {
-    const byId=new Map(data.map(e=>[e.id,e]));
-    favorites=favorites.filter(id=>byId.has(id));
-    savedEmpty.hidden=favorites.length>0;
-    exportButton.disabled=favorites.length===0;
-    savedList.innerHTML=favorites.map((id,index)=>{
-      const e=byId.get(id)!;
-      return `<li class="saved-item">
-        <span class="saved-name">${index+1}. ${htm(e.school)} · ${htm(e.label)}（${htm(e.track)}，${e.minimumScore}分）</span>
+    const validIds: string[] = [];
+    const htmlRows: string[] = [];
+    for (const id of favorites) {
+      const desc = describeSaved(id);
+      if (!desc) continue;
+      validIds.push(id);
+      const index = validIds.length - 1;
+      htmlRows.push(`<li class="saved-item">
+        <span class="saved-name">${index + 1}. ${htm(desc.line)}</span>
         <button type="button" data-saved-move="up" data-id="${htm(id)}" aria-label="上移">↑</button>
         <button type="button" data-saved-move="down" data-id="${htm(id)}" aria-label="下移">↓</button>
         <button type="button" data-saved-remove="${htm(id)}">移除</button>
-      </li>`;
-    }).join('');
-  }
-  function render() { filtering(); renderSaved(); }
-  for(const control of [track,mode,keyword,unitFilter,order,chemistry,above]){
-    control.addEventListener('change',()=>{displayed=30; if(control===mode) {valueLabel.textContent=mode.value==='score'?'2026高考分数（可不填）':'2026全省位次（可不填）';input.placeholder=mode.value==='score'?'例如 550':'例如 34000';}render();});
-  }
-  input.addEventListener('input',()=>{displayed=30;filtering();});
-  keyword.addEventListener('input',()=>{displayed=30;filtering();});
-  more.addEventListener('click',()=>{displayed+=30;filtering();});
-  list.addEventListener('click',event=>{
-    const btn=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-favorite]');
-    const id=btn?.dataset.favorite;
-    if(!id) return;
-    favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];
-    store();render();
-  });
-  savedList.addEventListener('click',event=>{
-    const el=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-saved-remove],[data-saved-move]');
-    if(!el) return;
-    if(el.dataset.savedRemove) favorites=favorites.filter(x=>x!==el.dataset.savedRemove);
-    else if(el.dataset.savedMove&&el.dataset.id) {
-      const index=favorites.indexOf(el.dataset.id);
-      const to=index+(el.dataset.savedMove==='up'?-1:1);
-      if(index<0||to<0||to>=favorites.length)return;
-      [favorites[index],favorites[to]]=[favorites[to],favorites[index]];
+      </li>`);
     }
-    store();render();
-  });
-  function cell(v: unknown): string { return '"'+String(v??'').replace(/"/g,'""')+'"'; }
-  exportButton.addEventListener('click',()=>{
-    const byId=new Map(data.map(e=>[e.id,e]));
-    const headers=['顺序','年份','生源省','科目','批次','学校','口径','专业组或专业','最低分','同分位次首位','同分位次末位','计划数','已核实选科','原始公告'];
-    const body=favorites.map((id,i)=>{
-      const e=byId.get(id);
-      return e?[i+1,e.year,'陕西',e.track,e.batch,e.school,e.minimumType,e.label,e.minimumScore,e.rankFrom,e.rankThrough,e.plan??'',e.requiredSubjects?.join('、')??'待核查',e.sourceUrl].map(cell).join(','):'';
-    }).filter(Boolean);
-    const csv='\ufeff'+[headers.map(cell).join(','),...body].join('\r\n');
-    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-    const a=document.createElement('a');a.href=url;a.download='zuotiqu-shaanxi-2026-research.csv';a.click();
-    URL.revokeObjectURL(url);
-    exportStatus.textContent='已导出2026历史研究清单；请勿当作2027正式志愿表直接提交。';
-  });
-  async function load(){
-    try {
-      const response=await fetch('/data/gaokao/shaanxi/2026-samples.json');
-      if(!response.ok) throw Error('官方样本数据暂未上线');
-      const parsed=await response.json() as RecordData;
-      if(parsed.meta.year!==2026||parsed.meta.province!=='陕西'||parsed.meta.records!==parsed.entries.length)
-        throw Error('数据版本或条数不一致');
-      if(parsed.entries.some(e=>!e.sourceUrl.startsWith('https://')||!Number.isInteger(e.minimumScore)||e.rankFrom>e.rankThrough))
-        throw Error('数据完整性校验未通过');
-      data=parsed.entries;
-      loading.textContent='2026年高校官方样本已加载，支持筛选与本地收藏。';
-      render();
-    } catch(e) {loading.textContent=e instanceof Error?e.message:'加载失败'; error.textContent='没有可靠数据，暂不显示任何录取判断。';}
+    favorites = validIds;
+    savedCountEl.textContent = `${favorites.length} 条`;
+    savedEmpty.hidden = favorites.length > 0;
+    exportButton.disabled = favorites.length === 0;
+    savedList.innerHTML = htmlRows.join('');
   }
+
+  function render() {
+    filtering();
+    renderAllSchools();
+    renderSaved();
+  }
+
+  for (const control of [track, mode, keyword, unitFilter, order, chemistry, above]) {
+    control.addEventListener('change', () => {
+      displayed = 30;
+      schoolDisplayed = 24;
+      if (control === mode) {
+        valueLabel.textContent = mode.value === 'score' ? '2026高考分数（可不填）' : '2026全省位次（可不填）';
+        input.placeholder = mode.value === 'score' ? '例如 550' : '例如 34000';
+      }
+      render();
+    });
+  }
+  input.addEventListener('input', () => { displayed = 30; filtering(); });
+  keyword.addEventListener('input', () => { displayed = 30; schoolDisplayed = 24; filtering(); renderAllSchools(); });
+  more.addEventListener('click', () => { displayed += 30; filtering(); });
+  schoolMoreBtn.addEventListener('click', () => { schoolDisplayed += 24; renderAllSchools(); });
+
+  schoolScopeWrap.addEventListener('click', (event) => {
+    const btn = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-scope]');
+    if (!btn) return;
+    schoolScope = (btn.dataset.scope as typeof schoolScope) || 'all';
+    schoolDisplayed = 24;
+    schoolScopeWrap.querySelectorAll<HTMLButtonElement>('[data-scope]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b === btn));
+    });
+    renderAllSchools();
+  });
+
+  const handleFavClick = (event: Event) => {
+    const target = event.target as HTMLElement;
+    const jump = target.closest<HTMLButtonElement>('[data-jump-school]');
+    if (jump?.dataset.jumpSchool) {
+      keyword.value = jump.dataset.jumpSchool;
+      displayed = 30;
+      render();
+      document.getElementById('result-title')?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    const btn = target.closest<HTMLButtonElement>('[data-favorite]');
+    const id = btn?.dataset.favorite;
+    if (!id) return;
+    favorites = favorites.includes(id) ? favorites.filter(x => x !== id) : [...favorites, id];
+    store();
+    render();
+  };
+  list.addEventListener('click', handleFavClick);
+  schoolListEl.addEventListener('click', handleFavClick);
+
+  batchRunBtn.addEventListener('click', () => {
+    const lines = batchInput.value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    batchConverted = [];
+    if (!lines.length) {
+      batchOut.innerHTML = '<p class="muted small">请先粘贴至少一行学校与分数。</p>';
+      batchAddAllBtn.hidden = true;
+      return;
+    }
+    const defaultTrack = track.value as Track;
+    const rowsHtml: string[] = [];
+    for (let i = 0; i < lines.length; i++) {
+      const parts = lines[i].split(/[\t,，]+/).map((p) => p.trim()).filter(Boolean);
+      const fallbackParts = parts.length === 1 ? lines[i].split(/\s+/).filter(Boolean) : parts;
+      const scoreIdx = fallbackParts.findIndex((p) => /^\d{1,3}$/.test(p) && Number(p) <= 750);
+      if (scoreIdx === -1) {
+        rowsHtml.push(`<p class="error small">第 ${i + 1} 行未识别到 0–750 整数分数：${htm(lines[i])}</p>`);
+        continue;
+      }
+      const scoreVal = Number(fallbackParts[scoreIdx]);
+      const tr: Track = fallbackParts.some((p) => p.includes('历史'))
+        ? '历史'
+        : fallbackParts.some((p) => p.includes('物理'))
+          ? '物理'
+          : defaultTrack;
+      const schoolName = fallbackParts[0] || `未命名高校 #${i + 1}`;
+      const labelExtra = fallbackParts.filter((_, idx) => idx !== 0 && idx !== scoreIdx && !['物理', '历史'].includes(fallbackParts[idx])).join(' · ');
+      const r = lookupRank(tr, scoreVal);
+      const cid = `custom:${Date.now()}-${i}`;
+      batchConverted.push({
+        id: cid,
+        school: schoolName,
+        track: tr,
+        score: scoreVal,
+        rankFrom: r.rankFrom,
+        rankThrough: r.rankThrough,
+        label: labelExtra || '用户换算记录',
+      });
+      const rankTxt = r.rankFrom && r.rankThrough ? `${num(r.rankFrom)} – ${num(r.rankThrough)}` : r.note;
+      rowsHtml.push(
+        `<div class="batch-row"><strong>${htm(schoolName)}</strong><span>${htm(tr)} ${scoreVal} 分</span><code>位次 ${htm(rankTxt)}</code><span>${htm(labelExtra || '—')}</span></div>`,
+      );
+    }
+    batchOut.innerHTML = rowsHtml.join('');
+    batchAddAllBtn.hidden = batchConverted.length === 0;
+  });
+
+  batchAddAllBtn.addEventListener('click', () => {
+    if (!batchConverted.length) return;
+    customItems = [...customItems, ...batchConverted].slice(-120);
+    for (const c of batchConverted) {
+      if (!favorites.includes(c.id)) favorites.push(c.id);
+    }
+    store();
+    renderSaved();
+    exportStatus.textContent = `已将 ${batchConverted.length} 条位次换算结果加入下方研究清单。`;
+  });
+
+  savedList.addEventListener('click', event => {
+    const el = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-saved-remove],[data-saved-move]');
+    if (!el) return;
+    if (el.dataset.savedRemove) favorites = favorites.filter(x => x !== el.dataset.savedRemove);
+    else if (el.dataset.savedMove && el.dataset.id) {
+      const index = favorites.indexOf(el.dataset.id);
+      const to = index + (el.dataset.savedMove === 'up' ? -1 : 1);
+      if (index < 0 || to < 0 || to >= favorites.length) return;
+      [favorites[index], favorites[to]] = [favorites[to], favorites[index]];
+    }
+    store();
+    render();
+  });
+
+  function cell(v: unknown): string { return '"' + String(v ?? '').replace(/"/g, '""') + '"'; }
+
+  exportButton.addEventListener('click', () => {
+    const byId = new Map(data.map(e => [e.id, e]));
+    const headers = ['顺序', '来源类型', '年份', '生源省', '科目', '学校', '口径', '专业组或专业', '最低分', '同分位次首位', '同分位次末位', '计划数', '已核实选科', '参考链接'];
+    const body = favorites.map((id, i) => {
+      if (id.startsWith('univ:')) {
+        const u = universities.find((x) => x.id === Number(id.slice(5)));
+        if (!u) return '';
+        return [
+          i + 1, '全国名录待补录', 2026, '陕西', track.value, u.name,
+          `${u.level ?? u.type}·${u.ownership}`, `${u.province}${u.location ? `/${u.location}` : ''}`,
+          '', '', '', '', '待官方核查',
+          `https://gaokao.chsi.com.cn/sch/search--ss-on,searchType-1,option-qg,name-${encodeURIComponent(u.name)}.dhtml`,
+        ].map(cell).join(',');
+      }
+      if (id.startsWith('custom:')) {
+        const c = customItems.find((x) => x.id === id);
+        if (!c) return '';
+        return [
+          i + 1, '本地换算记录', 2026, '陕西', c.track, c.school,
+          '用户自填官网分数', c.label, c.score, c.rankFrom ?? '', c.rankThrough ?? '', '', '待官方核查', '',
+        ].map(cell).join(',');
+      }
+      const e = byId.get(id);
+      return e
+        ? [i + 1, '已校验公告样本', e.year, '陕西', e.track, e.school, e.minimumType, e.label, e.minimumScore, e.rankFrom, e.rankThrough, e.plan ?? '', e.requiredSubjects?.join('、') ?? '待核查', e.sourceUrl].map(cell).join(',')
+        : '';
+    }).filter(Boolean);
+    const csv = '\ufeff' + [headers.map(cell).join(','), ...body].join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a'); a.href = url; a.download = 'zuotiqu-shaanxi-2026-research.csv'; a.click();
+    URL.revokeObjectURL(url);
+    exportStatus.textContent = '已导出研究清单 CSV（含来源标识）；请勿当作省考试院正式志愿表直接提交。';
+  });
+
+  async function load() {
+    try {
+      const [sampleRes, univRes, rankRes] = await Promise.all([
+        fetch('/data/gaokao/shaanxi/2026-samples.json'),
+        fetch('/data/gaokao/cn-universities-2026.json').catch(() => null),
+        fetch('/data/gaokao/shaanxi/2026-ranks.json').catch(() => null),
+      ]);
+      if (!sampleRes.ok) throw Error('官方样本数据暂未上线');
+      const parsed = await sampleRes.json() as RecordData;
+      if (parsed.meta.year !== 2026 || parsed.meta.province !== '陕西' || parsed.meta.records !== parsed.entries.length)
+        throw Error('数据版本或条数不一致');
+      if (parsed.entries.some(e => !e.sourceUrl.startsWith('https://') || !Number.isInteger(e.minimumScore) || e.rankFrom > e.rankThrough))
+        throw Error('数据完整性校验未通过');
+      data = parsed.entries;
+
+      for (const e of data) {
+        const full = norm(e.school);
+        const base = full.replace(/\(.*?\)/g, '');
+        sampleSchoolQueries.set(full, e.school);
+        if (base) sampleSchoolQueries.set(base, e.school);
+      }
+
+      if (univRes && univRes.ok) {
+        const uJson = await univRes.json() as { items?: UnivItem[] };
+        universities = uJson.items ?? [];
+      }
+      if (rankRes && rankRes.ok) {
+        ranksData = await rankRes.json() as RanksData;
+      }
+
+      loading.textContent = `已加载 2026 陕西官方实录 ${data.length} 条（8 校），同步接入全国高校名录 ${num(universities.length)} 所与陕西官方一分一段表。`;
+      render();
+    } catch (e) {
+      loading.textContent = e instanceof Error ? e.message : '加载失败';
+      error.textContent = '没有可靠数据，暂不显示任何录取判断。';
+    }
+  }
+
   const params = new URLSearchParams(window.location.search);
   const requestedTrack = params.get('track');
   if (requestedTrack === '物理' || requestedTrack === '历史') track.value = requestedTrack;
@@ -309,36 +755,128 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   void load();
 </script>
 
-<style>
-  .page-head { margin-bottom: var(--space-4); }
-  .form-panel, .saved-panel, .explainer { margin-top: var(--space-6); }
-  .form-panel h2,.saved-panel h2,.explainer h2 { margin-top:0; }
+<style is:global>
+  .control-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: var(--space-4) 0;
+    padding: var(--space-3) var(--space-4);
+  }
+  .control-item span {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+  }
+  .control-item strong {
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    color: var(--red);
+  }
+  .form-panel, .saved-panel, .explainer, .import-panel { margin-top: var(--space-5); }
+  .form-panel h2, .saved-panel h2, .explainer h2 { margin-top: 0; }
   .filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr)); gap:var(--space-3); }
   .filters label { display:grid; gap:var(--space-1); font-weight:600; }
-  .filters input,.filters select { min-height:44px;width:100%;min-width:0;font:inherit;padding:var(--space-2) var(--space-3); border:1.5px solid var(--ink); background:var(--card); color:var(--ink);border-radius:var(--radius-sm); }
+  .filters input,.filters select { min-height:44px;width:100%;min-width:0;font:inherit;padding:var(--space-2) var(--space-3); border:1.5px solid var(--rule-strong); background:var(--paper); color:var(--ink);border-radius:var(--radius-sm); }
   .checks { display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);margin-top:var(--space-4); }
   .inline-check { display:inline-flex; align-items:center;gap:var(--space-2); }
   .inline-check input { width:18px;height:18px; }
+  .score-banner {
+    margin-top: var(--space-3);
+    padding: var(--space-3);
+    background: var(--blue-soft);
+    border-left: 4px solid var(--blue);
+    border-radius: var(--radius-sm);
+    font-size: 0.92rem;
+  }
   .small { font-size:0.9rem; }
-  .error { color:var(--red); }
+  .error { color:var(--red); font-weight: 600; }
   .results { margin-top:var(--space-6); }
   .entry-list { display:grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,325px),1fr));gap:var(--space-3); }
-  .entry { min-width:0; border:1.5px solid var(--ink);border-radius:var(--radius);background:var(--card);padding:var(--space-3) var(--space-4);overflow-wrap:anywhere; }
+  .entry { min-width:0; border:1px solid var(--rule-strong);border-radius:var(--radius);background:var(--card);padding:var(--space-4);box-shadow:var(--shadow-sm);overflow-wrap:anywhere; }
   .entry-top { display:flex;align-items:flex-start; justify-content:space-between; gap:var(--space-2); }
-  .entry-top h3 { margin:0; font-size:1.08rem; }
-  .entry-label { font-weight:600; margin:var(--space-2) 0; }
-  .entry-stats { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:var(--space-2); padding:var(--space-2) 0; border-top:1px dashed var(--line-strong);border-bottom:1px dashed var(--line-strong); }
+  .entry-top h3 { margin:0; font-family:var(--font-display); font-size:1.1rem; }
+  .entry-label { font-weight:600; margin:var(--space-2) 0; color:var(--ink); }
+  .entry-stats { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:var(--space-2); padding:var(--space-2) 0; border-top:1px dashed var(--rule);border-bottom:1px dashed var(--rule); }
   .entry-stats div { display:grid;gap:2px; min-width:0; }
   .entry-stats span { font-size:0.78rem;color:var(--ink-soft); }
-  .entry-stats strong { font-variant-numeric:tabular-nums; }
-  .entry-actions {display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-3);}
-  .small-btn {min-height:38px;padding:var(--space-1) var(--space-3);font-size:.9rem;}
+  .entry-stats strong { font-family:var(--font-mono); font-variant-numeric:tabular-nums; color:var(--red); }
+  .entry-actions {display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3);}
+  .small-btn {min-height:36px;padding:0.2rem 0.65rem;font-size:.84rem;}
   .result-note {font-weight:600;font-size:.9rem;margin:var(--space-2) 0;}
-  .show-more { margin-top:var(--space-3); }
+  .show-more { margin-top:var(--space-4); }
   .show-more[hidden], .saved-item[hidden] {display:none;}
+  .all-schools-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+  }
+  .all-schools-bar p { margin: 0; }
+  .scope-pills { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .scope-pill {
+    padding: 0.28rem 0.72rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+  .scope-pill[aria-pressed='true'] {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+    font-weight: 600;
+  }
+  .school-tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: var(--space-2) 0;
+  }
+  .import-panel summary {
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--blue);
+  }
+  .batch-desc { margin: var(--space-3) 0 var(--space-2); }
+  .import-panel textarea {
+    width: 100%;
+    padding: var(--space-3);
+    border: 1.5px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    resize: vertical;
+  }
+  .batch-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+  .batch-out { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
+  .batch-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-2) var(--space-3);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+  }
   .saved-list { list-style:none;display:grid;gap:var(--space-2);padding:0; }
-  .saved-item {display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2); padding:var(--space-2);border-bottom:1px solid var(--line-strong);}
+  .saved-item {display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2); padding:var(--space-2) var(--space-3);background:var(--paper);border:1px solid var(--rule);border-radius:var(--radius-sm);}
   .saved-name {flex:1 1 230px;}
-  .saved-item button {min-width:36px;min-height:36px; border:1px solid var(--line-strong);background:var(--card);color:var(--ink);border-radius:var(--radius-sm);cursor:pointer;}
+  .saved-item button {min-width:36px;min-height:36px; border:1px solid var(--rule-strong);background:var(--card);color:var(--ink);border-radius:var(--radius-sm);cursor:pointer;}
+  @media(max-width:720px){
+    .control-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   @media(max-width:520px){.entry-list{grid-template-columns:1fr;}.entry-stats{grid-template-columns:1fr 1fr;}}
 </style>

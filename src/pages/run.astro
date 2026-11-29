@@ -4,33 +4,67 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout title="做题区快跑" description="无尽跑酷。躲开作业堆、早八闹钟、家长群通知和月考排名榜，收集满分卷。">
   <header class="page-head">
+    <p class="page-kicker">卷四 · 草稿纸无尽体测</p>
     <h1>做题区快跑</h1>
     <p class="lead">
-      无尽跑酷。空格或点击跳跃，↓ 或下半屏长按蹲下。收集满分卷、咖啡、草稿纸和洛必达，躲开作业堆。
+      在考卷草稿纸上无尽奔跑。<code>空格 / ↑</code> 跳跃，<code>↓</code> 俯身躲避空中通知；收集满分卷、咖啡、草稿纸与洛必达法则。
     </p>
   </header>
 
   <section class="run panel" aria-label="游戏区域">
     <div class="hud" aria-live="off">
-      <span>卷度 <strong id="hud-score">0</strong></span>
-      <span>最高 <strong id="hud-best">0</strong></span>
-      <span class="badge" id="hud-shield" hidden>草稿纸护盾</span>
-      <span class="badge" id="hud-boost" hidden>洛必达无敌</span>
+      <div class="hud-meters">
+        <span class="score-pill">卷度 <strong id="hud-score">0</strong></span>
+        <span class="score-pill">最高 <strong id="hud-best">0</strong></span>
+      </div>
+      <div class="hud-badges">
+        <span class="badge" id="hud-shield" hidden>🛡 草稿纸护盾</span>
+        <span class="badge badge-boost" id="hud-boost" hidden>⚡ 洛必达无敌</span>
+      </div>
     </div>
+
     <div class="stage">
       <canvas id="run-canvas" aria-label="跑酷画面，按空格跳跃"></canvas>
       <div id="run-overlay" class="overlay" hidden></div>
       <button id="run-exit-fs" class="btn run-exit-fs" type="button">退出全屏</button>
     </div>
+
+    <div class="touch-pad" aria-label="触屏快捷控制">
+      <button id="touch-duck" class="btn" type="button">↓ 按住蹲下</button>
+      <button id="touch-jump" class="btn btn-primary" type="button">↑ 点击跳跃</button>
+    </div>
+
     <div class="toolbar">
       <button id="run-pause" class="btn" type="button">暂停</button>
       <button id="run-fullscreen" class="btn" type="button">全屏</button>
       <button id="run-mute" class="btn" type="button">开启音效</button>
+      <span class="muted small shortcut-tip">快捷键：<code>Space</code> 跳 · <code>↓</code> 蹲 · <code>P</code> 暂停 · <code>F</code> 全屏</span>
     </div>
   </section>
 
+  <section class="guide-grid" aria-label="道具与障碍物图鉴">
+    <article class="panel guide-card">
+      <h2>考场障碍物</h2>
+      <ul>
+        <li><strong>作业堆</strong>：叠在地面，看准时机起跳跨过。</li>
+        <li><strong>早八闹钟</strong>：铃声震动，贴地出现，需起跳躲避。</li>
+        <li><strong>家长群 @你</strong>：半空飞来，需按 <code>↓</code> 低头蹲下钻过。</li>
+        <li><strong>月考红榜</strong>：高耸榜单，起跳时机需略微提前。</li>
+      </ul>
+    </article>
+    <article class="panel guide-card">
+      <h2>考场增益道具</h2>
+      <ul>
+        <li><strong>满分卷</strong>：直接奖励 <code>+50</code> 卷度。</li>
+        <li><strong>咖啡</strong>：短暂提速并触发冲刺速度线。</li>
+        <li><strong>草稿纸</strong>：套上护盾，可抵消一次正面碰撞。</li>
+        <li><strong>洛必达</strong>：限时无敌冲刺，直接撞碎前方阻碍。</li>
+      </ul>
+    </article>
+  </section>
+
   <p class="muted note">
-    音效默认关闭。最高分只保存在你的浏览器里，不上传任何数据。
+    音效默认关闭。最高分与音效偏好只保存在你的浏览器本地，不上传任何数据。
   </p>
 </BaseLayout>
 
@@ -43,25 +77,52 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   .run .hud {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3) var(--space-6);
+    justify-content: space-between;
+    gap: var(--space-3);
     align-items: center;
     margin-bottom: var(--space-3);
-    font-size: 1rem;
+  }
+
+  .run .hud-meters,
+  .run .hud-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .run .score-pill {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding: 0.2rem 0.75rem;
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+    font-size: 0.92rem;
   }
 
   .run .hud strong {
-    font-size: 1.4rem;
+    font-size: 1.35rem;
     font-variant-numeric: tabular-nums;
-    font-family: var(--font-hand);
+    font-family: var(--font-mono);
     color: var(--red);
   }
 
   .run .badge {
-    padding: 0 var(--space-2);
-    border: 1.5px solid var(--green);
+    padding: 0.15rem 0.6rem;
+    border: 1.5px solid var(--blue);
+    background: var(--blue-soft);
     border-radius: 999px;
+    color: var(--blue);
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+
+  .run .badge-boost {
+    border-color: var(--green);
+    background: var(--green-soft);
     color: var(--green);
-    font-size: 0.85rem;
   }
 
   .run .badge[hidden] {
@@ -70,7 +131,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
   .run .stage {
     position: relative;
-    border: 1.5px solid var(--ink);
+    border: 2px solid var(--rule-strong);
     border-radius: var(--radius-sm);
     overflow: hidden;
     background: var(--paper);
@@ -93,7 +154,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     justify-content: center;
     overflow-y: auto;
     padding: var(--space-3);
-    background: rgba(251, 248, 239, 0.94);
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    backdrop-filter: blur(4px);
   }
 
   .run .overlay[hidden] {
@@ -101,9 +163,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
 
   .run .overlay-card {
-    max-width: 480px;
+    max-width: 500px;
     margin: auto;
     text-align: center;
+  }
+
+  .run .rank-line {
+    margin: var(--space-2) 0;
+    color: var(--blue);
   }
 
   @media (max-width: 600px) {
@@ -118,12 +185,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     .run .overlay-card p {
       margin-bottom: var(--space-2);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
   }
 
   .run .overlay-card h2 {
-    margin-top: 0;
+    margin-top: var(--space-2);
   }
 
   .run .overlay-card p {
@@ -131,7 +198,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
 
   .run .overlay-card .stamp {
-    font-size: 1.4rem;
+    font-size: 1.35rem;
   }
 
   .run .overlay-actions {
@@ -142,11 +209,33 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     margin-top: var(--space-4);
   }
 
+  .touch-pad {
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+
+  @media (max-width: 820px) {
+    .touch-pad {
+      display: grid;
+    }
+
+    .shortcut-tip {
+      display: none;
+    }
+  }
+
   .run .toolbar {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-3);
     margin-top: var(--space-4);
+  }
+
+  .shortcut-tip {
+    margin-left: auto;
   }
 
   .run .run-exit-fs {
@@ -187,7 +276,41 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     padding: var(--space-4);
   }
 
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+  }
+
+  .guide-card h2 {
+    margin: 0 0 var(--space-3);
+    font-size: 1.12rem;
+    color: var(--red);
+    border-bottom: 1px dashed var(--rule);
+    padding-bottom: var(--space-1);
+  }
+
+  .guide-card ul {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: grid;
+    gap: var(--space-2);
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+
+  .guide-card strong {
+    color: var(--ink);
+  }
+
   .run .note {
     margin-top: var(--space-6);
+  }
+
+  @media (max-width: 720px) {
+    .guide-grid {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

@@ -34,11 +34,19 @@ export const endings: Ending[] = [
     escape: true,
   },
   {
+    id: 'night_bookstore_keeper',
+    title: '巷口旧书店的灯光',
+    text: '你终于留了一盏给闲书的灯。来店里的人不用带准考证，也不用比较谁读得多，翻到哪一页都算算数。',
+    priority: 86,
+    when: { all: [{ flag: 'off_ladder' }, { flag: 'bookstore_dream' }] },
+    escape: true,
+  },
+  {
     id: 'body_called_the_alarm',
     title: '身体先报了警',
-    text: '身体先发出了提醒，把你按在床上休息了一段很长的时间。那段时间里，你第一次认真看了一眼窗外。',
+    text: '身体或突发意外按下了暂停键，没有把卷子继续发下去。如果有下一次，记得对自己再温柔一点。',
     priority: 80,
-    when: { prop: 'health', op: '<=', value: 25 },
+    when: { any: [{ prop: 'health', op: '<=', value: 20 }, { all: [{ flag: 'dead' }, { prop: 'health', op: '<=', value: 35 }, { flag: 'accident_hit' }] }] },
   },
   {
     id: 'rise_to_a_sky',

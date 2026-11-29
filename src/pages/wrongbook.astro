@@ -1,0 +1,319 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { wrongEntries, WRONGBOOK_CATEGORIES } from '../../data/wrongbook/entries';
+---
+
+<BaseLayout
+  title="荒诞错题本"
+  description="专门收录刷题思维、唯分数论与校园内卷里的经典误区，附上红笔错因剖析与题外正解。"
+>
+  <header class="page-head">
+    <p class="page-kicker">卷八 · 唯分数论错因诊断档案</p>
+    <h1>荒诞错题本</h1>
+    <p class="lead">
+      别人家的错题本记录怎么多拿两分；这本错题本专门收集我们曾深信不疑、却其实无比荒诞的「内卷预设」与「标准答案执念」。支持本地标记订正、自己添加错题与导出 Markdown。
+    </p>
+  </header>
+
+  <section class="panel wb-toolbar" aria-label="错题筛选与进度">
+    <div class="wb-top">
+      <div class="wb-progress-wrap">
+        <span id="wb-progress-text">已订正 0 / {wrongEntries.length} 题（0%）</span>
+        <div class="wb-track"><i id="wb-progress-bar" style="width:0%"></i></div>
+      </div>
+      <button id="wb-export" class="btn small-btn" type="button">导出 Markdown 错题集</button>
+    </div>
+
+    <div class="wb-controls">
+      <input id="wb-q" type="search" placeholder="搜索错题，例如：荧光笔、早八、绩点、休假..." autocomplete="off" />
+      <div class="wb-cats" id="wb-cats" role="group" aria-label="按错题章节筛选">
+        <button type="button" class="cat-pill" data-cat="" aria-pressed="true">全部 ({wrongEntries.length})</button>
+        {
+          WRONGBOOK_CATEGORIES.map((c) => (
+            <button type="button" class="cat-pill" data-cat={c} aria-pressed="false">
+              {c}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+    <p id="wb-status" class="muted small" role="status"></p>
+  </section>
+
+  <!-- 自己收录错题 -->
+  <section class="panel wb-add-panel">
+    <details>
+      <summary>+ 收录一条你自己的荒诞错题（仅保存在本地浏览器）</summary>
+      <form id="wb-form" class="wb-form">
+        <label>
+          <span>错题标题</span>
+          <input name="title" type="text" maxlength="40" placeholder="例如：把周末晒太阳算成负罪感来源" required />
+        </label>
+        <label>
+          <span>所属章节</span>
+          <select name="category">
+            {WRONGBOOK_CATEGORIES.map((c) => <option value={c}>{c}</option>)}
+          </select>
+        </label>
+        <label class="span-2">
+          <span>原题情景</span>
+          <input name="prompt" type="text" maxlength="160" placeholder="描述那个荒诞的瞬间..." required />
+        </label>
+        <label>
+          <span>当时怎么想错了（将被红线划掉）</span>
+          <input name="wrongThought" type="text" maxlength="120" placeholder="例如：别人没休息我怎么敢停下来" required />
+        </label>
+        <label>
+          <span>题外正解</span>
+          <input name="offLadderSolution" type="text" maxlength="140" placeholder="例如：把晒太阳当成本日主线任务" required />
+        </label>
+        <div class="span-2">
+          <button type="submit" class="btn btn-primary small-btn">收入错题本 →</button>
+        </div>
+      </form>
+    </details>
+  </section>
+
+  <section id="wb-list" class="wb-grid" aria-live="polite"></section>
+</BaseLayout>
+
+<script>
+  import { mountWrongBook } from '../lib/wrongbook/ui';
+  mountWrongBook();
+</script>
+
+<style is:global>
+  .wb-toolbar {
+    margin-bottom: var(--space-4);
+  }
+
+  .wb-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+
+  .wb-progress-wrap {
+    flex: 1 1 260px;
+  }
+
+  .wb-progress-wrap span {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--red);
+    margin-bottom: 0.3rem;
+  }
+
+  .wb-track {
+    height: 9px;
+    background: var(--paper-2);
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .wb-track i {
+    display: block;
+    height: 100%;
+    background: var(--green);
+    transition: width 0.2s ease;
+  }
+
+  .wb-controls {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .wb-controls input {
+    min-height: 44px;
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: 1.5px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .wb-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .cat-pill {
+    padding: 0.28rem 0.78rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+
+  .cat-pill[aria-pressed='true'] {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .wb-add-panel {
+    margin-bottom: var(--space-5);
+  }
+
+  .wb-add-panel summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--blue);
+  }
+
+  .wb-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+
+  .wb-form label {
+    display: grid;
+    gap: var(--space-1);
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  .wb-form .span-2 {
+    grid-column: span 2;
+  }
+
+  .wb-form input,
+  .wb-form select {
+    min-height: 42px;
+    padding: 0.35rem 0.65rem;
+    border: 1.5px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .wb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+    gap: var(--space-4);
+  }
+
+  .err-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    border-top: 3px solid var(--red);
+  }
+
+  .err-card.is-done {
+    border-top-color: var(--green);
+  }
+
+  .err-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .err-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .err-code {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--red);
+  }
+
+  .small-stamp {
+    font-size: 0.72rem;
+    padding: 0.1rem 0.45rem;
+    border-color: var(--green);
+    outline-color: var(--green);
+    color: var(--green);
+    background: var(--green-soft);
+  }
+
+  .err-card h2 {
+    margin: 0;
+    font-size: 1.22rem;
+  }
+
+  .err-prompt {
+    padding: var(--space-2) var(--space-3);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    font-size: 0.92rem;
+  }
+
+  .err-wrong {
+    color: var(--red);
+    font-size: 0.9rem;
+  }
+
+  .err-wrong s {
+    text-decoration-thickness: 2px;
+  }
+
+  .err-diag {
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+
+  .err-fix {
+    padding: var(--space-2) var(--space-3);
+    background: var(--green-soft);
+    border-left: 3px solid var(--green);
+    border-radius: var(--radius-sm);
+    font-size: 0.92rem;
+  }
+
+  .err-remark {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    color: var(--red);
+    font-weight: 600;
+  }
+
+  .err-actions {
+    margin-top: auto;
+    padding-top: var(--space-2);
+    border-top: 1px dashed var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .small-btn {
+    min-height: 36px;
+    padding: 0.25rem 0.65rem;
+    font-size: 0.82rem;
+  }
+
+  @media (max-width: 640px) {
+    .wb-form {
+      grid-template-columns: 1fr;
+    }
+
+    .wb-form .span-2 {
+      grid-column: span 1;
+    }
+  }
+</style>

@@ -1,0 +1,329 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="2B 答题卡速涂挑战赛"
+  description="模拟考场交卷前最后三十秒的极速 2B 填涂挑战，支持鼠标触屏与键盘 A/B/C/D 快捷键，考后打印光学阅卷回执单。"
+>
+  <header class="page-head">
+    <p class="page-kicker">卷九 · 考场手速极限测试</p>
+    <h1>2B 答题卡速涂挑战赛</h1>
+    <p class="lead">
+      距交卷还剩最后几十秒，监考老师就在过道边看着你。根据上方题号提示迅速涂黑对应的 2B 铅笔方框（支持直接按键盘 <code>A/B/C/D</code> 或 <code>1/2/3/4</code>），千万别涂串行！
+    </p>
+  </header>
+
+  <section class="panel omr-console" aria-label="涂卡控制台">
+    <div class="omr-top">
+      <div class="mode-group" role="group" aria-label="选择比赛模式">
+        <button type="button" class="btn" data-omr-mode="sprint" aria-pressed="true">15 题极速冲刺</button>
+        <button type="button" class="btn" data-omr-mode="endless" aria-pressed="false">30 秒无尽涂卡</button>
+      </div>
+      <button id="omr-start" class="btn btn-primary" type="button">开始涂卡 →</button>
+    </div>
+
+    <dl class="omr-hud" aria-label="实时计数">
+      <div><dt>计时</dt><dd id="omr-time">0.0s</dd></div>
+      <div><dt>已涂黑</dt><dd id="omr-count">0 / 15</dd></div>
+      <div><dt>准确率</dt><dd id="omr-acc">100%</dd></div>
+      <div><dt>连击</dt><dd id="omr-combo">0</dd></div>
+      <div><dt>本机最佳</dt><dd id="omr-best">暂无</dd></div>
+    </dl>
+
+    <div id="omr-cue" class="omr-cue" aria-live="polite"></div>
+    <p id="omr-note" class="muted small omr-note">点击「开始涂卡」，再用鼠标/触屏或键盘 A / B / C / D 连续涂卡。</p>
+  </section>
+
+  <section class="panel omr-sheet-wrap" aria-label="机读答题卡">
+    <div class="sheet-banner">
+      <span>普通高等学校招生整活考试 · 机读答题卡</span>
+      <span>[A] [B] [C] [D] 务必用 2B 铅笔涂满</span>
+    </div>
+    <div id="omr-sheet" class="omr-sheet"></div>
+  </section>
+
+  <section id="omr-result" class="panel omr-result" hidden aria-live="polite"></section>
+</BaseLayout>
+
+<script>
+  import { mountOmrGame } from '../lib/omr/ui';
+  mountOmrGame();
+</script>
+
+<style is:global>
+  .omr-console {
+    margin-bottom: var(--space-5);
+  }
+
+  .omr-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+
+  .mode-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .mode-group [aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .omr-hud {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-2);
+    margin: 0 0 var(--space-4);
+  }
+
+  .omr-hud > div {
+    padding: var(--space-2) var(--space-3);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+  }
+
+  .omr-hud dt {
+    font-size: 0.74rem;
+    color: var(--ink-faint);
+  }
+
+  .omr-hud dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--red);
+  }
+
+  .omr-cue {
+    padding: var(--space-4);
+    background: var(--paper);
+    border: 2px solid var(--red);
+    border-radius: var(--radius-sm);
+    text-align: center;
+  }
+
+  .cue-idle {
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .cue-main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+  }
+
+  .cue-q {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  .cue-arrow {
+    color: var(--ink-soft);
+  }
+
+  .cue-target {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 40px;
+    background: var(--graphite);
+    color: var(--paper);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .cue-next {
+    margin-top: var(--space-2);
+  }
+
+  .omr-note {
+    margin: var(--space-3) 0 0;
+  }
+
+  .omr-sheet-wrap {
+    padding: 0;
+    overflow: hidden;
+    border-color: var(--red);
+  }
+
+  .sheet-banner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    background: var(--red-soft);
+    border-bottom: 1.5px solid var(--red);
+    color: var(--red);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .omr-sheet {
+    padding: var(--space-4);
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .sheet-row {
+    display: grid;
+    grid-template-columns: 3em 1fr 4.8em;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0.45rem var(--space-3);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+  }
+
+  .sheet-row.active {
+    border-color: var(--red);
+    background: var(--red-soft);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .sheet-row.done {
+    opacity: 0.65;
+  }
+
+  .sheet-row.shake-bad {
+    border-color: var(--red);
+    background: rgba(185, 28, 34, 0.22);
+  }
+
+  .row-num {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--red);
+  }
+
+  .row-bubbles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .sheet-bubble {
+    min-height: 40px;
+    border: 1.5px solid var(--red);
+    border-radius: 3px;
+    background: var(--card);
+    color: var(--red);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.1s ease, color 0.1s ease;
+  }
+
+  .sheet-bubble:not(:disabled):hover {
+    background: var(--red-soft);
+  }
+
+  .sheet-bubble.filled {
+    background: var(--graphite);
+    border-color: var(--graphite);
+    color: var(--paper);
+  }
+
+  .sheet-bubble:disabled {
+    cursor: default;
+  }
+
+  .row-status {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--red);
+    font-weight: 700;
+  }
+
+  .omr-result {
+    margin-top: var(--space-5);
+  }
+
+  .receipt-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+
+  .receipt-head h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+  }
+
+  .receipt-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+
+  .receipt-stats > div {
+    padding: var(--space-3);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+  }
+
+  .receipt-stats span {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+  }
+
+  .receipt-stats strong {
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    color: var(--red);
+  }
+
+  .new-rec {
+    color: var(--green);
+    font-weight: 700;
+  }
+
+  .receipt-actions {
+    margin-bottom: var(--space-2);
+  }
+
+  @media (max-width: 720px) {
+    .omr-hud {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .receipt-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sheet-row {
+      grid-template-columns: 2.5em 1fr;
+    }
+
+    .row-status {
+      display: none;
+    }
+  }
+</style>

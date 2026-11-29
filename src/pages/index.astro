@@ -1,36 +1,203 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Avatar from '../components/Avatar.astro';
 import ModuleCard from '../components/ModuleCard.astro';
 import { modules } from '../config/modules';
 import { site } from '../config/site';
+import { listTemplates } from '../lib/overkill/engine';
+import { endings, events, talents } from '../../data/restart';
+
+const wikiEntries = (await getCollection('wiki')).sort((a, b) =>
+  a.data.term.localeCompare(b.data.term, 'zh-Hans-CN'),
+);
+const overkillTemplates = listTemplates();
+
+const wikiFlashcards = wikiEntries.map((e) => ({
+  id: e.id,
+  term: e.data.term,
+  category: e.data.category,
+  aliases: e.data.aliases,
+  definition: e.data.definition,
+  example: e.data.example,
+}));
+
+const initialTerm = wikiFlashcards.find((w) => w.id === 'zuotiqu') ?? wikiFlashcards[0];
+
+const ztqiDimensions = ['唯分数执念', '排名焦虑度', '刷题自动化', '标准答案依赖', '自我价值绑定', '脱轨恐惧'];
 ---
 
 <BaseLayout title={site.name}>
-  <section class="hero panel">
-    <div class="hero-text">
-      <p class="stamp">本站只讽刺评价体系</p>
-      <h1>{site.name}</h1>
-      <p class="lead">
-        做题区是「做题蛆」的谐音黑话，是「小镇做题家」梗的极端化变体。这里是一个整活网站，拿唯分数论和内卷文化开开玩笑。
-      </p>
-      <p class="muted">我们不嘲笑没考上好学校的人，也不评价任何人的长相、出身和性别。</p>
+  <!-- 卷首头版 -->
+  <section class="masthead exam-sheet" aria-label="卷首导览">
+    <div class="masthead-bar">
+      <span>科目：<strong>反唯分数论与内卷观察综合</strong></span>
+      <span>适用范围：<strong>所有被排名表追过的人</strong></span>
+      <span>本卷满分：<strong>∞（不设标准答案）</strong></span>
     </div>
-    <Avatar size={140} />
+
+    <div class="masthead-body">
+      <div class="hero-copy">
+        <p class="page-kicker">做题区档案局 · 2026 修订重排版</p>
+        <h1>唯分数论之外，<br />还有一整片草稿纸。</h1>
+        <p class="lead">
+          「做题区」是「做题蛆」的谐音黑话，也是「小镇做题家」梗的极端化变体。本站用一份正经印制的模拟试卷，拿分数崇拜、机械刷题与内卷秩序开开玩笑。
+        </p>
+        <p class="stance-note">
+          <strong>命题边界：</strong>我们讽刺的是把人简化为名次的评价体系，绝不嘲笑任何努力考试的人，也不评价长相、出身与性别。
+        </p>
+
+        <div class="hero-actions">
+          {
+            site.ztqiUrl ? (
+              <a class="btn btn-primary" href={site.ztqiUrl}>进入 ZTQI-72 自评量表 →</a>
+            ) : (
+              <span class="tag">入口预留</span>
+            )
+          }
+          <a class="btn" href="/wiki">翻阅黑话辞海</a>
+          <a class="btn btn-ghost" href="/chaogang">来一道超纲题</a>
+        </div>
+
+        <dl class="hero-metrics" aria-label="站内档案规模">
+          <div>
+            <dt>黑话词条</dt>
+            <dd>{wikiEntries.length} <span>条</span></dd>
+          </div>
+          <div>
+            <dt>超纲题型</dt>
+            <dd>{overkillTemplates.length} <span>类</span></dd>
+          </div>
+          <div>
+            <dt>重开事件</dt>
+            <dd>{events.length} <span>件 / {talents.length} 天赋</span></dd>
+          </div>
+          <div>
+            <dt>重开结局</dt>
+            <dd>{endings.length} <span>种</span></dd>
+          </div>
+          <div>
+            <dt>全国高校库</dt>
+            <dd>3,240 <span>所（31省）</span></dd>
+          </div>
+        </dl>
+      </div>
+
+      <aside class="admit-card" aria-label="准考证与红笔阅卷示例">
+        <div class="admit-head">
+          <span>做题区综合考场 · 准考证</span>
+          <code>NO. ZTQ-2026-0404</code>
+        </div>
+        <div class="admit-profile">
+          <Avatar size={96} />
+          <div class="admit-meta">
+            <p><strong>考生姓名：</strong><span class="redacted">一位普通路人</span></p>
+            <p><strong>考场座号：</strong><span>第 ∞ 考场 · 靠窗第 3 排</span></p>
+            <p><strong>自带文具：</strong><span>2B 铅笔、半块橡皮、草稿纸</span></p>
+          </div>
+        </div>
+        <div class="admit-grading">
+          <div class="score-box">
+            <span>阅卷核分</span>
+            <strong id="hero-score">待定</strong>
+          </div>
+          <span class="stamp" id="hero-stamp">只讽刺评价体系</span>
+        </div>
+        <blockquote class="red-remark" id="hero-remark">
+          “步骤写得很满，可惜题目本身没问你人生的意义。”
+        </blockquote>
+        <div class="admit-foot">
+          <button class="btn btn-ghost" id="hero-next-remark" type="button">换一条红笔批注 ↻</button>
+          <span class="muted small">纯本地整活 · 仅供一乐</span>
+        </div>
+      </aside>
+    </div>
   </section>
 
-  <section aria-labelledby="ztqi-title">
-    <h2 id="ztqi-title">先做一份量表</h2>
-    <div class="panel ztqi">
-      <div>
-        <h3>ZTQI 做题区指数量表</h3>
-        <p class="muted">
-          一份未经验证的自评量表，只用来照一照自己的做题区程度。结果不是诊断，也不能用来给别人贴标签。
-        </p>
+  <!-- 第一大题：随堂试做（首页双栏交互） -->
+  <div class="section-heading">
+    <h2>第一大题 · 随堂试做与黑话抽签</h2>
+    <span class="section-num">PART I · INTERACTIVE DESK</span>
+  </div>
+
+  <section class="desk-grid" aria-label="首页互动试做区">
+    <!-- 左栏：2B 机读小题 -->
+    <article class="panel omr-quiz" aria-labelledby="quiz-title">
+      <div class="panel-header-line">
+        <h3 id="quiz-title">随堂 2B 机读小题</h3>
+        <span class="tag tag-red" id="quiz-counter">第 1 / 6 题</span>
+      </div>
+      <p class="quiz-prompt" id="quiz-prompt">
+        下列哪项行为最符合“用战术上的勤奋掩盖评价体系的荒诞”？
+      </p>
+      <div class="quiz-options" id="quiz-options" role="group" aria-label="选择题选项"></div>
+      <div class="quiz-feedback" id="quiz-feedback" hidden>
+        <p class="feedback-head"><strong>红笔批注：</strong><span id="quiz-choice-tag"></span></p>
+        <p id="quiz-comment"></p>
+      </div>
+      <div class="quiz-actions">
+        <button class="btn" id="quiz-next" type="button">换一道题 →</button>
+        <a class="muted small" href={site.ztqiUrl}>去做完整 72 题量表 ↗</a>
+      </div>
+    </article>
+
+    <!-- 右栏：今日黑话抽签 -->
+    <article class="panel wiki-card" aria-labelledby="flash-title">
+      <div class="panel-header-line">
+        <h3 id="flash-title">今日黑话抽签</h3>
+        <span class="tag" id="flash-cat">{initialTerm?.category ?? '梗'}</span>
+      </div>
+      <div class="flash-body">
+        <div class="flash-term-row">
+          <h4 id="flash-term">{initialTerm?.term ?? '做题区'}</h4>
+          <span class="muted small" id="flash-aliases">
+            {initialTerm?.aliases?.length ? `又作：${initialTerm.aliases.join(' / ')}` : ''}
+          </span>
+        </div>
+        <p class="flash-def" id="flash-def">{initialTerm?.definition}</p>
+        <blockquote class="flash-ex" id="flash-ex">{initialTerm?.example}</blockquote>
+      </div>
+      <div class="flash-actions">
+        <button class="btn" id="flash-shuffle" type="button">换一个黑话 ↻</button>
+        <a class="btn btn-ghost" id="flash-link" href={`/wiki/${initialTerm?.id ?? 'zuotiqu'}`}>查看出处与考证 →</a>
+      </div>
+    </article>
+  </section>
+
+  <!-- 第二大题：ZTQI 量表专题 -->
+  <div class="section-heading">
+    <h2>第二大题 · 自评量表试验版</h2>
+    <span class="section-num">PART II · ZTQI-72 PILOT</span>
+  </div>
+
+  <section class="panel ztqi-banner" aria-labelledby="ztqi-title">
+    <div class="ztqi-copy">
+      <div class="ztqi-eyebrow">
+        <span class="tag tag-red">72 题 · 6 维度</span>
+        <span class="tag">附 2B 答题卡 PDF / TeX</span>
+      </div>
+      <h3 id="ztqi-title">ZTQI 做题区指数量表（研究试验版）</h3>
+      <p class="lead">
+        一份未经测量学验证的自评量表，只用来照一照自己的做题惯性。支持在线作答、2B 答题卡扫描识别，也可下载 LaTeX 论文与答题卡原件；结果不是诊断，更不能用来给别人贴标签。
+      </p>
+      <div class="dim-chips" aria-label="六个评估维度">
+        {ztqiDimensions.map((d) => <span class="dim-chip">{d}</span>)}
+      </div>
+    </div>
+
+    <div class="ztqi-visual">
+      <div class="scantron-mini" aria-hidden="true">
+        <div class="scantron-title">OMR-72 · 填涂示例</div>
+        <div class="scantron-rows">
+          <div><span>01</span><i>A</i><i class="on">B</i><i>C</i><i>D</i><i>E</i></div>
+          <div><span>02</span><i>A</i><i>B</i><i>C</i><i class="on">D</i><i>E</i></div>
+          <div><span>03</span><i>A</i><i>B</i><i class="on">C</i><i>D</i><i>E</i></div>
+          <div><span>04</span><i class="on">A</i><i>B</i><i>C</i><i>D</i><i>E</i></div>
+        </div>
       </div>
       {
         site.ztqiUrl ? (
-          <a class="btn btn-primary" href={site.ztqiUrl}>进入 ZTQI</a>
+          <a class="btn btn-primary ztqi-cta" href={site.ztqiUrl}>进入 ZTQI 量表 →</a>
         ) : (
           <span class="tag">入口预留 · 地址待配置</span>
         )
@@ -38,46 +205,648 @@ import { site } from '../config/site';
     </div>
   </section>
 
+  <!-- 第三大题：全站试卷目录 -->
+  <div class="section-heading">
+    <h2>第三大题 · 全站试卷目录</h2>
+    <span class="section-num">PART III · ALL MODULES</span>
+  </div>
+
   <section aria-labelledby="modules-title">
-    <h2 id="modules-title">所有功能</h2>
+    <h2 id="modules-title" class="sr-only">所有功能</h2>
     <div class="grid-cards">
       {modules.map((m) => <ModuleCard module={m} />)}
     </div>
   </section>
+
+  <!-- 第四大题：编辑部观察笔记 -->
+  <div class="section-heading">
+    <h2>第四大题 · 命题组附言</h2>
+    <span class="section-num">PART IV · EDITORIAL NOTES</span>
+  </div>
+
+  <section class="notes-grid" aria-label="编辑部说明">
+    <article class="panel note-card">
+      <h3>01 / 为什么印成一张考卷？</h3>
+      <p>
+        因为我们这代人最熟悉的权威形式就是考卷、密封线、2B 答题卡和老师批注。把“唯分数论”本身装订成一份考卷，荒诞感不言自明。
+      </p>
+    </article>
+    <article class="panel note-card">
+      <h3>02 / 我们不嘲笑做题的人</h3>
+      <p>
+        在有限选择里靠努力改变处境值得尊重。真正滑稽的，是把人的全部价值压缩成一张排名榜、还要求你对这张榜产生信仰的评价机制。
+      </p>
+    </article>
+    <article class="panel note-card">
+      <h3>03 / 所有演算只在草稿纸上</h3>
+      <p>
+        超纲解法由 mathjs 实时计算，陕西位次与录取实录纯静态校验，ZTQI 答题在当前页面内存完成。不追踪、不登录、不上传任何个人分数。
+      </p>
+    </article>
+  </section>
+
+  <script id="home-wiki-data" type="application/json" set:html={JSON.stringify(wikiFlashcards)}></script>
 </BaseLayout>
 
+<script>
+  // 1. 准考证红笔批注切换
+  const remarks = [
+    { score: '99-1', text: '“步骤写得很满，可惜题目本身没问你人生的意义。”', stamp: '只讽刺评价体系' },
+    { score: '100?', text: '“字迹工整，卷面满分；建议下课去操场走两圈。”', stamp: '准予放风' },
+    { score: '404', text: '“该生在草稿纸背面画了一整页漫画，酌情给感情分。”', stamp: '草稿纸很贵' },
+    { score: 'A+', text: '“居然用拉格朗日乘数法算 1+1，属于降维打击。”', stamp: '超纲警告' },
+    { score: '60.0', text: '“六十分万岁，多一分用来发呆和吃晚饭。”', stamp: '及格万岁' },
+    { score: '待定', text: '“不要拿别人的答题卡，去对自己的主观题。”', stamp: '无标准答案' },
+    { score: '98.5', text: '“少那 1.5 分是因为你没有把早八闹钟放进参考文献。”', stamp: '早八被害' },
+    { score: '∞', text: '“本题开放作答：离开排名表之后，你想写什么都行。”', stamp: '题外有世界' },
+  ];
+  let remarkIdx = 0;
+  const scoreEl = document.getElementById('hero-score');
+  const remarkEl = document.getElementById('hero-remark');
+  const stampEl = document.getElementById('hero-stamp');
+  document.getElementById('hero-next-remark')?.addEventListener('click', () => {
+    remarkIdx = (remarkIdx + 1) % remarks.length;
+    const item = remarks[remarkIdx];
+    if (scoreEl) scoreEl.textContent = item.score;
+    if (remarkEl) remarkEl.textContent = item.text;
+    if (stampEl) stampEl.textContent = item.stamp;
+  });
+
+  // 2. 随堂 2B 机读小题
+  const quizItems = [
+    {
+      prompt: '做完一套模拟卷后，你最先翻开的部分通常是？',
+      options: [
+        { code: 'A', text: '直接对答案，只关心自己扣了几分', reply: '典型的目标函数过拟合：分数成了唯一损失函数。' },
+        { code: 'B', text: '先算如果那两道选择没改答案能排第几', reply: '对平行宇宙的遗憾，往往比题目本身更耗费心神。' },
+        { code: 'C', text: '看看卷子空白处够不够打下一题的草稿', reply: '务实派做题家：草稿纸面积才是第一生产力。' },
+        { code: 'D', text: '合上卷子，去楼下买一杯热豆浆', reply: '恭喜你发现了考场之外的隐蔽加分项。' },
+      ],
+    },
+    {
+      prompt: '看到「已知 1+1=？」这道小学题，你的第一反应是？',
+      options: [
+        { code: 'A', text: '直接写 2，浪费超过一秒都是罪过', reply: '效率拉满，但少了点对皮亚诺公理的敬畏。' },
+        { code: 'B', text: '先确认题目有没有隐藏条件或陷阱', reply: '被压轴题伤过太多次的后遗症，建议去《超纲解法》看看。' },
+        { code: 'C', text: '构造一个从自然数集到单点集的映射证明', reply: '建议直接保送超纲解法生成器命题组。' },
+        { code: 'D', text: '先问问同学选 A 还是选 B', reply: '从众型考场直觉，有时比计算器还准（有时也不）。' },
+      ],
+    },
+    {
+      prompt: '凌晨两点宿舍楼熄灯了，手机屏幕突然弹出一条消息，最让你心率飙升的是？',
+      options: [
+        { code: 'A', text: '教务系统：您的本学期绩点已更新', reply: '绩点小数点后两位，精准拿捏当代大学生的血压。' },
+        { code: 'B', text: '舍友：我把明天早八的签到改到七点半了', reply: '早八本来就够残酷了，还要被提前半小时。' },
+        { code: 'C', text: '学习群：有人接龙今晚刷到第几套了吗', reply: '卷王们的赛博点名，不回显得你在偷懒，回了更睡不着。' },
+        { code: 'D', text: '外卖骑手：您的夜宵已放门口', reply: '唯一令人安心的通知。请趁热吃，明天再战。' },
+      ],
+    },
+    {
+      prompt: '如果人生是一张机读答题卡，你觉得最荒谬的设计是？',
+      options: [
+        { code: 'A', text: '只允许用 2B 铅笔涂黑，不准写字解释', reply: '很多复杂的人生选择，偏偏只能被压缩成一个选项字母。' },
+        { code: 'B', text: '每题分值相同，但难度从送分题跳到存在性证明', reply: '像极了人生：琐事占满时间，关键选择却没人教。' },
+        { code: 'C', text: '考完立刻全网对答案，还要给心情排个名次', reply: '比考试本身更累的，往往是考完之后无休止的复盘排名。' },
+        { code: 'D', text: '监考老师说“时间还多，再检查三遍”', reply: '于是把原本对的第一直觉改成了错的。' },
+      ],
+    },
+    {
+      prompt: '当别人问你“最近怎么样”时，做题区思维的典型回答是？',
+      options: [
+        { code: 'A', text: '还行，就是昨天少背了 30 个单词', reply: '把生活过成每日 KPI 打卡表，实在太辛苦了。' },
+        { code: 'B', text: '比上周模拟排名前进了 4 个名次', reply: '快乐完全锚定在一阶导数上，正增长才敢笑。' },
+        { code: 'C', text: '最近在学一个没啥用但很有趣的小手艺', reply: '无用之用，往往是跳出那把尺子的第一步。' },
+        { code: 'D', text: '别问，在等出分', reply: '悬而未决的焦虑最折磨人，不如先去跑一局《做题区快跑》。' },
+      ],
+    },
+    {
+      prompt: '关于“错题本”，以下哪种说法最贴近现实？',
+      options: [
+        { code: 'A', text: '抄得像印刷体一样精美，但从来不看第二遍', reply: '形式主义的巅峰：感动了自己，没感动分数。' },
+        { code: 'B', text: '用四种颜色的荧光笔标注，结果整页都亮了', reply: '当所有知识点都是重点，就没有重点了。' },
+        { code: 'C', text: '贴满剪报，厚得可以当防身武器', reply: '物理防御力拉满，考试时带不进考场。' },
+        { code: 'D', text: '只记真正卡壳的三行思路，其余留白', reply: '抓住了工具的本质——工具为人服务，而不是人伺候工具。' },
+      ],
+    },
+  ];
+
+  let quizIndex = 0;
+  const quizCounter = document.getElementById('quiz-counter');
+  const quizPrompt = document.getElementById('quiz-prompt');
+  const quizOptions = document.getElementById('quiz-options');
+  const quizFeedback = document.getElementById('quiz-feedback');
+  const quizChoiceTag = document.getElementById('quiz-choice-tag');
+  const quizComment = document.getElementById('quiz-comment');
+
+  function renderQuiz() {
+    const q = quizItems[quizIndex];
+    if (quizCounter) quizCounter.textContent = `第 ${quizIndex + 1} / ${quizItems.length} 题`;
+    if (quizPrompt) quizPrompt.textContent = q.prompt;
+    if (quizFeedback) quizFeedback.hidden = true;
+    if (!quizOptions) return;
+
+    quizOptions.innerHTML = q.options
+      .map(
+        (opt, i) => `
+      <button type="button" class="quiz-opt" data-idx="${i}" aria-pressed="false">
+        <span class="omr-bubble">${opt.code}</span>
+        <span class="opt-text">${opt.text}</span>
+      </button>`,
+      )
+      .join('');
+
+    quizOptions.querySelectorAll<HTMLButtonElement>('.quiz-opt').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.idx);
+        const chosen = q.options[idx];
+        quizOptions.querySelectorAll<HTMLButtonElement>('.quiz-opt').forEach((b) => {
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
+        if (quizChoiceTag) quizChoiceTag.textContent = `已涂卡 [${chosen.code}]`;
+        if (quizComment) quizComment.textContent = chosen.reply;
+        if (quizFeedback) quizFeedback.hidden = false;
+      });
+    });
+  }
+
+  renderQuiz();
+  document.getElementById('quiz-next')?.addEventListener('click', () => {
+    quizIndex = (quizIndex + 1) % quizItems.length;
+    renderQuiz();
+  });
+
+  // 3. 今日黑话抽签
+  interface FlashTerm {
+    id: string;
+    term: string;
+    category: string;
+    aliases: string[];
+    definition: string;
+    example: string;
+  }
+
+  let flashData: FlashTerm[] = [];
+  try {
+    const raw = document.getElementById('home-wiki-data')?.textContent ?? '[]';
+    flashData = JSON.parse(raw);
+  } catch {
+    flashData = [];
+  }
+
+  let currentId = document.getElementById('flash-link')?.getAttribute('href')?.split('/').pop() ?? '';
+  const flashCat = document.getElementById('flash-cat');
+  const flashTerm = document.getElementById('flash-term');
+  const flashAliases = document.getElementById('flash-aliases');
+  const flashDef = document.getElementById('flash-def');
+  const flashEx = document.getElementById('flash-ex');
+  const flashLink = document.getElementById('flash-link') as HTMLAnchorElement | null;
+
+  document.getElementById('flash-shuffle')?.addEventListener('click', () => {
+    if (flashData.length < 2) return;
+    const candidates = flashData.filter((x) => x.id !== currentId);
+    const pick = candidates[Math.floor(Math.random() * candidates.length)];
+    currentId = pick.id;
+    if (flashCat) flashCat.textContent = pick.category;
+    if (flashTerm) flashTerm.textContent = pick.term;
+    if (flashAliases) flashAliases.textContent = pick.aliases.length ? `又作：${pick.aliases.join(' / ')}` : '';
+    if (flashDef) flashDef.textContent = pick.definition;
+    if (flashEx) flashEx.textContent = pick.example;
+    if (flashLink) flashLink.href = `/wiki/${pick.id}`;
+  });
+</script>
+
 <style>
-  .hero {
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* 卷首头版 */
+  .masthead {
+    padding: 0;
+    overflow: hidden;
+    border-top: 4px solid var(--ink);
+  }
+
+  .masthead-bar {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-2) var(--space-6);
+    background: var(--paper-2);
+    border-bottom: 1.5px solid var(--rule-strong);
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+  }
+
+  .masthead-bar strong {
+    color: var(--ink);
+  }
+
+  .masthead-body {
+    display: grid;
+    grid-template-columns: 1.3fr 0.95fr;
     gap: var(--space-6);
-    margin-bottom: var(--space-8);
+    padding: var(--space-6);
+    align-items: start;
   }
 
-  .hero-text {
-    flex: 1 1 380px;
-  }
-
-  .hero .stamp {
+  .hero-copy h1 {
+    font-size: clamp(2rem, 4.2vw, 3rem);
+    line-height: 1.18;
     margin-bottom: var(--space-4);
   }
 
-  .ztqi {
+  .stance-note {
+    padding: var(--space-2) var(--space-3);
+    background: var(--red-soft);
+    border-left: 3px solid var(--red);
+    font-size: 0.9rem;
+    color: var(--ink);
+    margin-bottom: var(--space-5);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+  }
+
+  .hero-metrics {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding-top: var(--space-4);
+    border-top: 1px dashed var(--rule-strong);
+  }
+
+  .hero-metrics dt {
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+    margin-bottom: 0.15rem;
+  }
+
+  .hero-metrics dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .hero-metrics dd span {
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-weight: 400;
+    color: var(--ink-soft);
+  }
+
+  /* 准考证卡片 */
+  .admit-card {
+    background: var(--paper);
+    border: 1.5px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+    padding: var(--space-4);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .admit-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+    padding-bottom: var(--space-2);
+    margin-bottom: var(--space-3);
+    border-bottom: 2px double var(--rule-strong);
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .admit-profile {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-3);
+  }
+
+  .admit-meta p {
+    margin: 0 0 0.25rem;
+    font-size: 0.85rem;
+  }
+
+  .redacted {
+    background: var(--paper-2);
+    padding: 0 0.35rem;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  .admit-grading {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+    gap: var(--space-3);
+    margin: var(--space-3) 0;
+  }
+
+  .admit-grading .stamp {
+    font-size: 0.82rem;
+  }
+
+  .red-remark {
+    margin: 0 0 var(--space-3);
+    padding: var(--space-3);
+    border: 1px dashed var(--red);
+    background: var(--red-soft);
+    color: var(--red);
+    font-family: var(--font-display);
+    font-size: 0.94rem;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+  }
+
+  .admit-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  /* 双栏交互区 */
+  .desk-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-4);
   }
 
-  .ztqi h3 {
-    margin-bottom: var(--space-1);
+  .omr-quiz h3,
+  .wiki-card h3 {
+    margin: 0;
+    font-family: var(--font-display);
   }
 
-  .ztqi p {
+  .quiz-prompt {
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: var(--space-3);
+  }
+
+  .quiz-options {
+    display: grid;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+  }
+
+  :global(.quiz-opt) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9rem;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+  }
+
+  :global(.quiz-opt:hover) {
+    border-color: var(--rule-strong);
+    background: var(--paper-2);
+  }
+
+  :global(.quiz-opt[aria-pressed='true']) {
+    border-color: var(--red);
+    background: var(--red-soft);
+    font-weight: 600;
+  }
+
+  .quiz-feedback {
+    padding: var(--space-3);
+    margin-bottom: var(--space-3);
+    background: var(--red-soft);
+    border-left: 3px solid var(--red);
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+  }
+
+  .quiz-feedback p {
     margin: 0;
-    max-width: 52ch;
+  }
+
+  .feedback-head {
+    color: var(--red);
+    margin-bottom: 0.25rem !important;
+  }
+
+  .quiz-actions,
+  .flash-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+
+  .wiki-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .flash-body {
+    flex: 1;
+  }
+
+  .flash-term-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-3);
+    margin-bottom: var(--space-2);
+  }
+
+  .flash-term-row h4 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  .flash-def {
+    font-size: 0.96rem;
+    margin-bottom: var(--space-3);
+  }
+
+  .flash-ex {
+    margin: 0;
+    padding: var(--space-3);
+    background: var(--paper);
+    border-left: 3px solid var(--blue);
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+  }
+
+  /* ZTQI 横幅 */
+  .ztqi-banner {
+    display: grid;
+    grid-template-columns: 1.4fr 0.85fr;
+    gap: var(--space-6);
+    align-items: center;
+    background: linear-gradient(135deg, var(--card) 0%, var(--paper-2) 100%);
+  }
+
+  .ztqi-eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+  }
+
+  .ztqi-copy h3 {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    margin-bottom: var(--space-2);
+  }
+
+  .dim-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+
+  .dim-chip {
+    font-size: 0.8rem;
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+    background: var(--card);
+  }
+
+  .ztqi-visual {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    align-items: stretch;
+  }
+
+  .scantron-mini {
+    background: var(--card);
+    border: 1.5px solid var(--red);
+    border-radius: var(--radius-sm);
+    padding: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+  }
+
+  .scantron-title {
+    color: var(--red);
+    font-weight: 700;
+    margin-bottom: var(--space-2);
+    border-bottom: 1px solid var(--red);
+    padding-bottom: 0.2rem;
+  }
+
+  .scantron-rows {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .scantron-rows > div {
+    display: grid;
+    grid-template-columns: 2em repeat(5, 1fr);
+    gap: 0.35rem;
+    align-items: center;
+  }
+
+  .scantron-rows span {
+    color: var(--ink-faint);
+  }
+
+  .scantron-rows i {
+    font-style: normal;
+    text-align: center;
+    border: 1px solid var(--red);
+    color: var(--red);
+    border-radius: 2px;
+    line-height: 1.35;
+  }
+
+  .scantron-rows i.on {
+    background: var(--graphite);
+    border-color: var(--graphite);
+    color: var(--paper);
+    font-weight: 700;
+  }
+
+  .ztqi-cta {
+    width: 100%;
+  }
+
+  /* 编辑部笔记 */
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .note-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.02rem;
+    color: var(--red);
+    margin-bottom: var(--space-2);
+  }
+
+  .note-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 960px) {
+    .masthead-body,
+    .desk-grid,
+    .ztqi-banner,
+    .notes-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-metrics {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .masthead-body {
+      padding: var(--space-4);
+    }
+
+    .masthead-bar {
+      padding: var(--space-2) var(--space-4);
+    }
+
+    .admit-profile {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .hero-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 </style>

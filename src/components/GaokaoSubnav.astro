@@ -1,0 +1,89 @@
+---
+interface Props {
+  active: 'overview' | 'sources' | 'ranks' | 'records' | 'schools' | 'demo';
+}
+
+const { active } = Astro.props;
+
+const tabs = [
+  { id: 'overview', label: '工作台总览', href: '/gaokao', badge: '' },
+  { id: 'schools', label: '全国高校总库', href: '/gaokao/schools', badge: '3240所' },
+  { id: 'sources', label: '31省官方资料', href: '/gaokao/sources', badge: '官方' },
+  { id: 'ranks', label: '陕西2026位次', href: '/gaokao/ranks', badge: '实测' },
+  { id: 'records', label: '陕西录取实录', href: '/gaokao/records', badge: '180条' },
+  { id: 'demo', label: '冲稳保算法演示', href: '/gaokao/demo', badge: '演示' },
+] as const;
+---
+
+<nav class="gaokao-subnav" aria-label="志愿资料库栏目切换">
+  {
+    tabs.map((t) => (
+      <a
+        href={t.href}
+        class={`subnav-tab ${t.id === active ? 'active' : ''}`}
+        aria-current={t.id === active ? 'page' : undefined}
+      >
+        <span>{t.label}</span>
+        {t.badge && <i class={t.badge === '演示' ? 'b-demo' : 'b-real'}>{t.badge}</i>}
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .gaokao-subnav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    margin-bottom: var(--space-5);
+    background: var(--paper-2);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+  }
+
+  .subnav-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.78rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.86rem;
+    font-weight: 600;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+  }
+
+  .subnav-tab:hover {
+    background: var(--card);
+    border-color: var(--rule);
+    color: var(--red);
+  }
+
+  .subnav-tab.active {
+    background: var(--card);
+    border-color: var(--rule-strong);
+    color: var(--red);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .subnav-tab i {
+    font-style: normal;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    padding: 0.05rem 0.35rem;
+    border-radius: 2px;
+  }
+
+  .b-real {
+    background: var(--green-soft);
+    color: var(--green);
+  }
+
+  .b-demo {
+    background: var(--paper-3);
+    color: var(--ink-soft);
+  }
+</style>

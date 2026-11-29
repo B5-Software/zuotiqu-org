@@ -10,7 +10,13 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content } = await render(entry);
-const everyone = await getCollection('wiki');
+const everyone = (await getCollection('wiki')).sort((a, b) =>
+  a.data.term.localeCompare(b.data.term, 'zh-Hans-CN'),
+);
+const currentIdx = everyone.findIndex((e) => e.id === entry.id);
+const prevEntry = currentIdx > 0 ? everyone[currentIdx - 1] : null;
+const nextEntry = currentIdx >= 0 && currentIdx < everyone.length - 1 ? everyone[currentIdx + 1] : null;
+
 const idByTerm = new Map(everyone.map((e) => [e.data.term, e.id]));
 const { term, aliases, category, definition, origin, example, related, sources, note } = entry.data;
 const contributeHref = `${site.wikiNewIssueUrl}&title=${encodeURIComponent(`[词条修订] ${term}`)}`;
@@ -20,39 +26,56 @@ const contributeHref = `${site.wikiNewIssueUrl}&title=${encodeURIComponent(`[词
   <nav class="crumbs" aria-label="面包屑">
     <a href="/wiki">黑话 Wiki</a>
     <span aria-hidden="true">/</span>
-    <a href={`/wiki/category/${category}`}>{category}</a>
+    <a href={`/wiki/category/${category}`}>{category}类</a>
+    <span aria-hidden="true">/</span>
+    <span>{term}</span>
   </nav>
 
   <article class="panel entry">
-    <header>
+    <header class="entry-head">
+      <div class="entry-badges">
+        <a class="tag tag-red" href={`/wiki/category/${category}`}>{category}</a>
+        <span class="entry-code">DICT-{String(currentIdx + 1).padStart(2, '0')}</span>
+      </div>
       <h1>{term}</h1>
       {
         aliases.length > 0 && (
           <p class="aliases">
-            <span class="muted">别名</span>
+            <span class="muted">又作 / 别名：</span>
             {aliases.map((a) => <span class="tag">{a}</span>)}
           </p>
         )
       }
+      <p class="definition-lead">{definition}</p>
     </header>
-
-    <p class="lead">{definition}</p>
 
     {note && (
       <aside class="warn" role="note">
-        <strong>语义与争议：</strong>{note}
+        <strong>语义与争议批注：</strong>{note}
       </aside>
     )}
 
-    <section>
-      <h2>出处</h2>
+    <section class="entry-sec">
+      <h2>语境用例</h2>
+      <blockquote class="example-quote">{example}</blockquote>
+    </section>
+
+    <section class="entry-sec">
+      <h2>词源与流变</h2>
+      <div class="body">
+        <Content />
+      </div>
+    </section>
+
+    <section class="entry-sec origin-box">
+      <h2>出处与考证</h2>
       <p>{origin}</p>
       {
         sources.length > 0 && (
           <ul class="sources">
             {sources.map((s) => (
               <li>
-                <a href={s} rel="nofollow noopener noreferrer" target="_blank">{s}</a>
+                <a href={s} rel="nofollow noopener noreferrer" target="_blank">{s} ↗</a>
               </li>
             ))}
           </ul>
@@ -60,23 +83,22 @@ const contributeHref = `${site.wikiNewIssueUrl}&title=${encodeURIComponent(`[词
       }
     </section>
 
-    <section>
-      <h2>例句</h2>
-      <blockquote>{example}</blockquote>
-    </section>
-
-    <section class="body">
-      <Content />
-    </section>
-
     {
       related.length > 0 && (
-        <section>
-          <h2>相关词条</h2>
+        <section class="entry-sec">
+          <h2>关联词条</h2>
           <ul class="related">
             {related.map((r) => {
               const id = idByTerm.get(r);
-              return <li>{id ? <a href={`/wiki/${id}`}>{r}</a> : r}</li>;
+              return (
+                <li>
+                  {id ? (
+                    <a class="related-chip" href={`/wiki/${id}`}>{r} →</a>
+                  ) : (
+                    <span class="related-chip muted">{r}（待收录）</span>
+                  )}
+                </li>
+              );
             })}
           </ul>
         </section>
@@ -84,21 +106,77 @@ const contributeHref = `${site.wikiNewIssueUrl}&title=${encodeURIComponent(`[词
     }
 
     <footer class="entry-foot">
-      <a class="btn" href={contributeHref}>我要补充</a>
-      <p class="muted">发现出处有误？用上面的按钮提交修订，会打开 GitHub 的投稿页面。</p>
+      <div class="foot-actions">
+        <a class="btn btn-primary" href={contributeHref} target="_blank" rel="noopener noreferrer">我要补充 / 修订 ↗</a>
+        <button class="btn" id="copy-entry-link" type="button">复制本页链接</button>
+        <a class="btn btn-ghost" href="/wiki">返回词海目录</a>
+      </div>
+      <p class="muted small" id="copy-status" role="status">
+        发现出处有误或需要补充例证？点击「我要补充」可打开 GitHub 修订模板。
+      </p>
     </footer>
   </article>
+
+  <nav class="pager" aria-label="相邻词条">
+    {prevEntry ? (
+      <a class="pager-link prev" href={`/wiki/${prevEntry.id}`}>
+        <span class="muted small">← 上一条</span>
+        <strong>{prevEntry.data.term}</strong>
+      </a>
+    ) : <span />}
+    {nextEntry && (
+      <a class="pager-link next" href={`/wiki/${nextEntry.id}`}>
+        <span class="muted small">下一条 →</span>
+        <strong>{nextEntry.data.term}</strong>
+      </a>
+    )}
+  </nav>
 </BaseLayout>
+
+<script>
+  const copyBtn = document.getElementById('copy-entry-link');
+  const status = document.getElementById('copy-status');
+  copyBtn?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      if (status) status.textContent = '已将当前词条链接复制到剪贴板。';
+    } catch {
+      if (status) status.textContent = '复制失败，请直接从浏览器地址栏复制链接。';
+    }
+  });
+</script>
 
 <style>
   .crumbs {
-    font-size: 0.9rem;
-    margin-bottom: var(--space-3);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    font-size: 0.88rem;
+    margin-bottom: var(--space-4);
     color: var(--ink-soft);
   }
 
+  .entry-head {
+    padding-bottom: var(--space-4);
+    margin-bottom: var(--space-4);
+    border-bottom: 3px double var(--rule-strong);
+  }
+
+  .entry-badges {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-2);
+  }
+
+  .entry-code {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-faint);
+  }
+
   .entry h1 {
-    font-size: clamp(2rem, 6vw, 2.8rem);
+    font-size: clamp(2rem, 5.5vw, 2.85rem);
     margin-bottom: var(--space-2);
   }
 
@@ -107,56 +185,134 @@ const contributeHref = `${site.wikiNewIssueUrl}&title=${encodeURIComponent(`[词
     flex-wrap: wrap;
     gap: var(--space-2);
     align-items: center;
-    margin: 0;
+    margin: 0 0 var(--space-3);
   }
 
-  .entry section {
+  .definition-lead {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.65;
+  }
+
+  .entry-sec {
     margin-top: var(--space-6);
   }
 
   .entry h2 {
-    margin-top: 0;
-    font-size: 1.15rem;
-    border-bottom: 2px dashed var(--line-strong);
+    margin: 0 0 var(--space-3);
+    font-size: 1.08rem;
+    color: var(--red);
+    border-bottom: 1.5px dashed var(--rule);
     padding-bottom: var(--space-1);
   }
 
-  blockquote {
+  .example-quote {
     margin: 0;
     padding: var(--space-3) var(--space-4);
-    border-left: 4px solid var(--yellow);
+    border-left: 4px solid var(--red);
     background: var(--paper-2);
+    font-family: var(--font-display);
+    font-size: 1rem;
   }
 
-  .sources,
-  .related {
+  .origin-box {
+    padding: var(--space-4);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+  }
+
+  .sources {
     padding-left: 1.2rem;
     overflow-wrap: anywhere;
+    margin: var(--space-2) 0 0;
   }
 
   .related {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2) var(--space-4);
+    gap: var(--space-2);
     list-style: none;
     padding: 0;
+    margin: 0;
+  }
+
+  .related-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  a.related-chip:hover {
+    border-color: var(--red);
+    color: var(--red);
+    background: var(--red-soft);
   }
 
   .body :global(p) {
     margin-bottom: var(--space-3);
+    line-height: 1.8;
   }
 
   .entry-foot {
     margin-top: var(--space-8);
     padding-top: var(--space-4);
-    border-top: 1.5px solid var(--ink);
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    align-items: center;
+    border-top: 2px solid var(--rule);
   }
 
-  .entry-foot p {
-    margin: 0;
+  .foot-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+  }
+
+  .pager-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: var(--space-3) var(--space-4);
+    background: var(--card);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .pager-link:hover {
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  .pager-link.next {
+    text-align: right;
+    grid-column: 2;
+  }
+
+  @media (max-width: 600px) {
+    .pager {
+      grid-template-columns: 1fr;
+    }
+
+    .pager-link.next {
+      grid-column: 1;
+      text-align: left;
+    }
   }
 </style>

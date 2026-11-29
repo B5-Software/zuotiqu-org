@@ -7,40 +7,85 @@ import { site } from '../../config/site';
 const entries = (await getCollection('wiki')).sort((a, b) =>
   a.data.term.localeCompare(b.data.term, 'zh-Hans-CN'),
 );
+
+const categoryCounts = new Map<string, number>();
+for (const e of entries) {
+  categoryCounts.set(e.data.category, (categoryCounts.get(e.data.category) ?? 0) + 1);
+}
 ---
 
 <BaseLayout title="黑话 Wiki" description="做题区与学生黑话词典。每条都尽量给出出处，查不到的写待考证。">
   <header class="page-head">
+    <p class="page-kicker">卷一 · 做题区辞海</p>
     <h1>黑话 Wiki</h1>
     <p class="lead">
-      做题区与学生黑话词典。每条都尽量给出出处，查不到的老老实实写"待考证"。
+      做题区与校园内卷黑话词典。采用词典式客观记录，每条尽量给出可查证的出处；查不到首创源头的，老老实实写「待考证」。
     </p>
   </header>
 
   <section class="panel search" aria-label="搜索词条">
-    <label for="wiki-q">搜索词条、别名或释义</label>
-    <input id="wiki-q" type="search" placeholder="例如：做题蛆、内卷、早八" autocomplete="off" />
-    <div class="actions">
-      <button id="wiki-random" class="btn" type="button">随机一个词条</button>
-      <a class="btn" id="wiki-contribute" href={site.wikiNewIssueUrl} data-base-href={site.wikiNewIssueUrl}>我要补充</a>
+    <div class="search-head">
+      <label for="wiki-q">检索词条、别名或释义</label>
+      <span class="tag tag-red" id="wiki-count" aria-live="polite">共 {entries.length} 条</span>
     </div>
-    <p class="muted" id="wiki-count" aria-live="polite">共 {entries.length} 条</p>
+
+    <div class="search-row">
+      <input
+        id="wiki-q"
+        type="search"
+        placeholder="输入关键词，例如：做题蛆、内卷、早八、保研、空心病"
+        autocomplete="off"
+      />
+      <div class="actions">
+        <button id="wiki-random" class="btn" type="button">随机抽一条 ↻</button>
+        <a
+          class="btn btn-primary"
+          id="wiki-contribute"
+          href={site.wikiNewIssueUrl}
+          data-base-href={site.wikiNewIssueUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          我要补充词条 ↗
+        </a>
+      </div>
+    </div>
+
     <p class="empty" id="wiki-empty" hidden>
-      没有找到这个词。你可以点上面的"我要补充"投稿。
+      辞海里暂未收录这个词。你可以点击右上角「我要补充词条」提交 GitHub 投稿。
     </p>
   </section>
 
-  <nav class="chips" aria-label="分类">
-    {WIKI_CATEGORIES.map((c) => <a class="tag" href={`/wiki/category/${c}`}>{c}</a>)}
+  <nav class="chips" aria-label="按分类浏览">
+    <span class="chips-label">分类索引：</span>
+    <span class="chip active">全部（{entries.length}）</span>
+    {
+      WIKI_CATEGORIES.map((c) => (
+        <a class="chip" href={`/wiki/category/${c}`}>
+          {c}（{categoryCounts.get(c) ?? 0}）
+        </a>
+      ))
+    }
   </nav>
 
   <ul class="entries" id="wiki-list">
     {
-      entries.map((e) => (
+      entries.map((e, idx) => (
         <li data-id={e.id}>
-          <a class="term" href={`/wiki/${e.id}`}>{e.data.term}</a>
-          <span class="tag">{e.data.category}</span>
-          <p class="muted">{e.data.definition}</p>
+          <a class="entry-card" href={`/wiki/${e.id}`}>
+            <div class="entry-top">
+              <span class="entry-num">#{String(idx + 1).padStart(2, '0')}</span>
+              <span class="tag">{e.data.category}</span>
+            </div>
+            <h2 class="term">{e.data.term}</h2>
+            {e.data.aliases.length > 0 && (
+              <p class="aliases">又作：{e.data.aliases.slice(0, 3).join(' · ')}</p>
+            )}
+            <p class="def">{e.data.definition}</p>
+            <div class="entry-foot">
+              <span class="read-more">翻阅考证 →</span>
+            </div>
+          </a>
         </li>
       ))
     }
@@ -53,55 +98,91 @@ const entries = (await getCollection('wiki')).sort((a, b) =>
 </script>
 
 <style>
-  .page-head {
-    margin-bottom: var(--space-6);
-  }
-
   .search {
+    margin-bottom: var(--space-5);
+  }
+
+  .search-head {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+  }
+
+  .search-head label {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .search-row {
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--space-3);
-    margin-bottom: var(--space-4);
+    align-items: stretch;
   }
 
-  .search label {
-    font-weight: 600;
-  }
-
-  .search input {
-    min-height: 48px;
+  .search-row input {
+    flex: 1 1 320px;
+    min-height: 46px;
     padding: var(--space-2) var(--space-3);
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--rule-strong);
     border-radius: var(--radius-sm);
     background: var(--paper);
     color: var(--ink);
     font: inherit;
-    font-size: 1.05rem;
+    font-size: 1rem;
   }
 
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3);
-  }
-
-  .search p {
-    margin: 0;
+    gap: var(--space-2);
   }
 
   .empty {
+    margin: var(--space-3) 0 0;
+    padding: var(--space-3);
+    background: var(--red-soft);
+    border-left: 3px solid var(--red);
     color: var(--red);
+    font-weight: 600;
   }
 
   .chips {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-2);
-    margin-bottom: var(--space-6);
+    margin-bottom: var(--space-5);
   }
 
-  .chips a {
+  .chips-label {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 0.84rem;
     text-decoration: none;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+
+  .chip:hover,
+  .chip.active {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
   }
 
   .entries {
@@ -109,37 +190,85 @@ const entries = (await getCollection('wiki')).sort((a, b) =>
     padding: 0;
     margin: 0;
     display: grid;
-    gap: var(--space-3);
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  }
-
-  .entries li {
-    background: var(--card);
-    border: 1.5px solid var(--ink);
-    border-radius: var(--radius);
-    padding: var(--space-3) var(--space-4);
-    box-shadow: var(--shadow);
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   }
 
   .entries li[hidden] {
     display: none;
   }
 
-  .entries p {
-    margin: var(--space-1) 0 0;
-    font-size: 0.92rem;
+  .entry-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    background: var(--card);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+  }
+
+  .entry-card:hover {
+    transform: translate(-1px, -2px);
+    box-shadow: var(--shadow);
+    border-color: var(--red);
+    color: var(--ink);
+  }
+
+  .entry-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .entry-num {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--ink-faint);
   }
 
   .term {
-    font-family: var(--font-hand);
-    font-size: 1.25rem;
-    font-weight: 700;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.32rem;
+    font-weight: 900;
     color: var(--ink);
-    text-decoration: none;
-    margin-right: var(--space-2);
   }
 
-  .term:hover {
+  .entry-card:hover .term {
+    color: var(--red);
+  }
+
+  .aliases {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--blue);
+  }
+
+  .def {
+    margin: 0;
+    flex: 1;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .entry-foot {
+    padding-top: var(--space-2);
+    border-top: 1px dashed var(--rule);
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .read-more {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
     color: var(--red);
   }
 </style>

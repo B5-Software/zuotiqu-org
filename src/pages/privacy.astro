@@ -4,44 +4,78 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout title="隐私说明" description="做题区.org 不收集个人信息。成绩与志愿只在浏览器本地计算。">
   <header class="page-head">
+    <p class="page-kicker">草稿纸隐私承诺 · 纯静态声明</p>
     <h1>隐私说明</h1>
-    <p class="lead">简单地说：我们不收集你的个人信息，成绩和志愿也不会上传。</p>
+    <p class="lead">简单地说：我们不收集你的个人信息，所有分数、量表答题和志愿研究清单只在你的浏览器本地计算。</p>
   </header>
 
-  <section class="panel">
-    <h2>我们不做的事</h2>
-    <ul>
-      <li>不要求注册、登录，不收集姓名、学校、手机号、邮箱等个人信息。</li>
-      <li>不使用第三方统计或广告脚本，不设置追踪 Cookie。</li>
-      <li>不会把你输入的分数、位次、选科或志愿上传到任何服务器。</li>
-    </ul>
-  </section>
+  <div class="privacy-grid">
+    <section class="panel sec">
+      <h2>我们绝不做的事</h2>
+      <ul>
+        <li>不要求注册或登录，不收集姓名、学校、手机号、邮箱或准考证号。</li>
+        <li>不使用第三方统计脚本或广告追踪器，不设置追踪 Cookie。</li>
+        <li>不会把你输入的分数、位次、选科、量表作答或志愿清单上传到任何服务器。</li>
+      </ul>
+    </section>
 
-  <section class="panel">
-    <h2>本地保存的内容</h2>
-    <p>以下内容只保存在你自己的浏览器里（localStorage），你可以随时清除：</p>
-    <ul>
-      <li><code>zuotiqu-run-best</code>：做题区快跑的最高分。</li>
-      <li><code>zuotiqu-run-sound</code>：快跑的音效开关。</li>
-    </ul>
-  </section>
+    <section class="panel sec">
+      <h2>本机浏览器存储清单（localStorage）</h2>
+      <p class="muted small">以下内容仅保存在你自己的浏览器本地，可随时清除：</p>
+      <ul>
+        <li><code>zuotiqu-theme</code>：浅色试卷 / 深夜台灯模式偏好。</li>
+        <li><code>zuotiqu-run-best</code> / <code>zuotiqu-run-sound</code>：快跑最高分与音效开关。</li>
+        <li><code>zuotiqu-restart-codex</code> / <code>zuotiqu-restart-inherit</code>：人生重开的本地图鉴进度、游玩统计与遗产天赋继承。</li>
+        <li><code>zuotiqu-saved-schools</code>：全国高校总库本地收藏对比清单。</li>
+        <li><code>zuotiqu-wrongbook-done</code> / <code>zuotiqu-wrongbook-custom</code>：荒诞错题本订正进度与自录错题。</li>
+        <li><code>zuotiqu-omr-best</code>：2B 答题卡速涂挑战赛本机最佳成绩。</li>
+        <li>志愿工具本地收藏清单：你在页面内收藏的模拟志愿或历史研究条目。</li>
+      </ul>
+    </section>
+  </div>
 
-  <section class="panel">
-    <h2>分享图与文本</h2>
-    <p>分享图在浏览器里生成，由你自己决定是否分享。如果你的设备不支持系统分享，图片会直接保存到本机。</p>
-  </section>
+  <div class="privacy-grid">
+    <section class="panel sec">
+      <h2>分享图与导出文件</h2>
+      <p>
+        超纲解法、人生重开和快跑的分享卡片均在浏览器 Canvas 中本地绘制并保存；陕西录取实录导出的 CSV 文件同样在本地生成。
+      </p>
+    </section>
 
-  <section class="panel">
-    <h2>第三方链接</h2>
-    <p>
-      页面可能包含指向外部网站的链接，例如词条出处、GitHub 投稿页面和源代码仓库。这些网站有各自的隐私政策，访问前请阅读。
-    </p>
-  </section>
-
-  <section class="panel">
-    <h2>托管平台</h2>
-    <p>
-      网站为静态页面。托管平台会按其自身的政策处理普通的网络访问日志（例如 IP 地址），本站不会读取或保存这些日志。
-    </p>
-  </section>
+    <section class="panel sec">
+      <h2>第三方链接与静态托管</h2>
+      <p>
+        词条出处、各省教育考试院链接及 GitHub 投稿页指向外部网站，访问前请留意各自隐私政策。静态托管平台可能按其常规政策记录基础网络访问日志，本站不读取或存储这些日志。
+      </p>
+    </section>
+  </div>
 </BaseLayout>
+
+<style>
+  .privacy-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+
+  .sec h2 {
+    margin-top: 0;
+    color: var(--red);
+    border-bottom: 1px dashed var(--rule);
+    padding-bottom: var(--space-1);
+  }
+
+  .sec ul {
+    margin: 0;
+    padding-left: 1.3rem;
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  @media (max-width: 760px) {
+    .privacy-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

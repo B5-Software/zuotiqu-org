@@ -8,28 +8,42 @@ const templates = listTemplates();
 
 <BaseLayout title="超纲解法生成器" description="给简单题配一套用不着的高阶解法，最后仍然给出正确答案。">
   <header class="page-head">
+    <p class="page-kicker">卷二 · 降维打击运算器</p>
     <h1>超纲解法生成器</h1>
     <p class="lead">
-      给简单题配一套用不着的高阶解法。笑点来自工具和题目严重不匹配，但最后的答案一定是对的。
+      给小学奥数和初中填空题配三套用不着的高阶数学工具。笑点来自工具和题目严重不匹配，但最后的答案由 <code>mathjs</code> 实算校验，保证是对的。
     </p>
   </header>
 
-  <section class="panel controls" aria-label="选择题型">
-    <label for="template">题型</label>
-    <select id="template">
-      {templates.map((t) => <option value={t.id}>{t.grade} · {t.title}</option>)}
-    </select>
-    <button id="random-one" class="btn" type="button">随机一题</button>
-  </section>
+  <section class="panel controls-panel" aria-label="选择题型与参数">
+    <div class="panel-header-line">
+      <h2>第一步 · 选定题目与参数</h2>
+      <div class="top-controls">
+        <label class="sr-only" for="template">题型</label>
+        <select id="template">
+          {templates.map((t) => <option value={t.id}>{t.grade} · {t.title}</option>)}
+        </select>
+        <button id="random-one" class="btn btn-primary" type="button">随机抽一题 ↻</button>
+      </div>
+    </div>
 
-  <section class="panel input-panel" aria-labelledby="input-title">
-    <h2 id="input-title">输入题目参数</h2>
+    <div class="template-pills" id="template-pills" role="group" aria-label="题型快捷切换">
+      {
+        templates.map((t, i) => (
+          <button type="button" class="tpl-pill" data-tid={t.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+            <span class="pill-grade">{t.grade}</span>
+            <span>{t.title}</span>
+          </button>
+        ))
+      }
+    </div>
+
     <form id="overkill-form" novalidate>
       <div id="fields" class="fields"></div>
       <p class="error" id="form-error" role="alert"></p>
       <div class="actions">
-        <button type="submit" class="btn btn-primary">生成解题</button>
-        <button type="button" id="fill-random" class="btn">随机填入</button>
+        <button type="submit" class="btn btn-primary">生成高阶解题 →</button>
+        <button type="button" id="fill-random" class="btn">随机填入参数</button>
       </div>
     </form>
   </section>
@@ -37,7 +51,7 @@ const templates = listTemplates();
   <article id="problem" class="panel problem" aria-live="polite"></article>
 
   <p class="muted note">
-    题目与解法都由模板生成，不依赖 AI，也不会上传任何数据。
+    所有题目、高阶推导与标准答案均由本地规则与 mathjs 引擎实时生成，不依赖 AI，也不上传任何数据。
   </p>
 </BaseLayout>
 
@@ -46,39 +60,97 @@ const templates = listTemplates();
   mountOverkill();
 </script>
 
-<style>
-  .page-head {
+<style is:global>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .controls-panel {
     margin-bottom: var(--space-6);
   }
 
-  .controls {
+  .controls-panel h2 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .top-controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-3);
-    margin-bottom: var(--space-6);
+    gap: var(--space-2);
   }
 
-  .controls label {
-    font-weight: 600;
-  }
-
-  select {
+  .controls-panel select {
     min-height: 44px;
     padding: var(--space-2) var(--space-3);
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--rule-strong);
     border-radius: var(--radius-sm);
-    background: var(--card);
+    background: var(--paper);
     color: var(--ink);
     font: inherit;
     max-width: 100%;
   }
 
+  .template-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px dashed var(--rule);
+  }
+
+  .tpl-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+  }
+
+  .tpl-pill:hover {
+    border-color: var(--rule-strong);
+    background: var(--paper-2);
+  }
+
+  .tpl-pill[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+    font-weight: 600;
+  }
+
+  .pill-grade {
+    font-size: 0.72rem;
+    padding: 0.05rem 0.35rem;
+    border-radius: 2px;
+    background: var(--red-soft);
+    color: var(--red);
+  }
+
+  .tpl-pill[aria-pressed='true'] .pill-grade {
+    background: var(--red);
+    color: #fff;
+  }
+
   .fields {
     display: grid;
     gap: var(--space-3);
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    margin-bottom: var(--space-4);
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    margin-bottom: var(--space-3);
   }
 
   .fields .field {
@@ -90,12 +162,12 @@ const templates = listTemplates();
   .fields input {
     min-height: 44px;
     padding: var(--space-2) var(--space-3);
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--rule-strong);
     border-radius: var(--radius-sm);
-    background: var(--card);
+    background: var(--paper);
     color: var(--ink);
-    font: inherit;
-    font-weight: 400;
+    font-family: var(--font-mono);
+    font-size: 0.98rem;
     max-width: 100%;
   }
 
@@ -103,37 +175,70 @@ const templates = listTemplates();
     font-weight: 400;
   }
 
-  .input-panel .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-  }
-
   .error {
     color: var(--red);
+    font-weight: 600;
     min-height: 1.4em;
     margin: var(--space-2) 0;
   }
 
   .problem {
-    min-height: 240px;
+    min-height: 260px;
+    padding-top: 0;
+    overflow: hidden;
+  }
+
+  .sheet-top {
+    margin: 0 calc(var(--space-6) * -1) var(--space-4);
+    padding: var(--space-2) var(--space-6);
+    background: var(--paper-2);
+    border-bottom: 1.5px solid var(--rule-strong);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
+    font-size: 0.8rem;
+    color: var(--ink-soft);
   }
 
   .problem-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
     gap: var(--space-3);
     margin-bottom: var(--space-3);
   }
 
   .problem-head h2 {
-    margin: 0;
-    font-size: 1.5rem;
+    margin: var(--space-1) 0 0;
+    font-size: 1.55rem;
+  }
+
+  .statement-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-left: 4px solid var(--ink);
+    border-radius: var(--radius-sm);
+    margin-bottom: var(--space-5);
+  }
+
+  .q-mark {
+    font-family: var(--font-display);
+    font-weight: 900;
+    color: var(--red);
+    flex-shrink: 0;
   }
 
   .statement {
-    font-size: 1.15rem;
-    margin: var(--space-4) 0;
+    margin: 0;
+    font-size: 1.12rem;
+    overflow-x: auto;
   }
 
   .solutions {
@@ -145,16 +250,64 @@ const templates = listTemplates();
   }
 
   .solution {
+    padding: var(--space-4);
+    background: var(--paper);
+    border: 1px solid var(--rule);
     border-left: 4px solid var(--blue);
-    padding-left: var(--space-4);
+    border-radius: var(--radius-sm);
+  }
+
+  .solution-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
   }
 
   .solution h3 {
+    margin: 0;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2);
     font-size: 1.05rem;
+  }
+
+  .sol-num {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    padding: 0.1rem 0.45rem;
+    background: var(--blue);
+    color: #fff;
+    border-radius: 2px;
+  }
+
+  .tier-meter {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--red);
+    font-weight: 700;
+  }
+
+  .tier-meter i {
+    display: inline-block;
+    width: 9px;
+    height: 11px;
+    border: 1px solid var(--red);
+    border-radius: 1px;
+  }
+
+  .tier-meter i.on {
+    background: var(--red);
+  }
+
+  .tier-meter span {
+    margin-left: 4px;
   }
 
   .steps {
@@ -163,15 +316,24 @@ const templates = listTemplates();
   }
 
   .steps li {
-    margin-bottom: var(--space-1);
+    margin-bottom: var(--space-2);
     overflow-x: auto;
   }
 
   .answer {
     margin-top: var(--space-6);
-    padding: var(--space-3) var(--space-4);
-    background: var(--blue-soft);
+    padding: var(--space-4);
+    background: var(--red-soft);
+    border: 1.5px solid var(--red);
     border-radius: var(--radius-sm);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .answer-left {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -179,23 +341,21 @@ const templates = listTemplates();
   }
 
   .answer .label {
-    color: var(--blue);
+    color: var(--red);
     font-weight: 700;
   }
 
   .answer .value {
-    font-size: 1.15rem;
+    font-size: 1.25rem;
+    font-weight: 700;
     overflow-x: auto;
-  }
-
-  .verdict {
-    margin: var(--space-6) 0 var(--space-4);
   }
 
   .actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
+    margin-top: var(--space-4);
   }
 
   .status {
@@ -206,9 +366,15 @@ const templates = listTemplates();
     margin-top: var(--space-6);
   }
 
-  @media (max-width: 600px) {
-    .controls select,
-    .controls button {
+  @media (max-width: 640px) {
+    .sheet-top {
+      margin: 0 calc(var(--space-4) * -1) var(--space-4);
+      padding: var(--space-2) var(--space-4);
+    }
+
+    .top-controls,
+    .top-controls select,
+    .top-controls button {
       width: 100%;
     }
   }

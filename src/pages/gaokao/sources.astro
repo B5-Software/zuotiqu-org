@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import GaokaoSubnav from '../../components/GaokaoSubnav.astro';
 import sources from '../../data/gaokao-sources.json';
 
 const modeNames: Record<string, string> = {
@@ -14,20 +15,18 @@ const modeNames: Record<string, string> = {
   description="2026年全国31省级招考机构入口、官方一分一段表、部分投档表与2027选科要求；所有条目注明来源与覆盖程度。"
 >
   <header class="page-head">
+    <p class="page-kicker">卷五 · 全国 31 省官方索引</p>
     <h1>全国志愿资料库 · 官方来源</h1>
     <p class="lead">
-      整理中国内地31个省级招考机构、教育部高校名单、2026年分数段及投档资料。先查<strong>生源省</strong>，再查院校计划；不是按大学所在地选省。
+      整理中国内地 31 个省级招考机构、教育部高校名单、分数段及投档资料。先查<strong>生源省</strong>，再查院校计划；不是按大学所在地选省。
     </p>
-    <div class="source-actions">
-      <a class="btn" href="/gaokao">返回志愿研究工作台</a>
-      <a class="btn" href="/gaokao/schools">院校检索（现为演示）</a>
-    </div>
   </header>
 
+  <GaokaoSubnav active="sources" />
+
   <div class="warn" role="note">
-    <strong>数据边界：</strong>以下是已搜集的官方入口及部分直接资料，不等于已将全国院校历年投档记录导入本站。
-    「全国汇总入口」表示尚未核对到该省单独的机读文件。<strong>旧版虚构模拟器已单独隔离；真实数据查询请使用陕西高校录取实录，当前尚不提供录取概率预测。</strong>
-    2027年正式填报必须核实当年招生计划、专业组代码、选科要求、招生章程和省级官方系统。
+    <strong>数据边界：</strong>以下是已搜集的官方入口及部分直接资料，不等于已将全国院校历年投档记录导入本站。「全国汇总入口」表示尚未核对到该省单独的机读文件。
+    <strong>旧版虚构模拟器已单独隔离；真实数据查询请使用陕西高校录取实录，当前尚不提供录取概率预测。</strong>
   </div>
 
   <section class="panel national" aria-labelledby="national-title">
@@ -35,32 +34,44 @@ const modeNames: Record<string, string> = {
     <div class="national-grid">
       {sources.national.map((s) => (
         <a class="national-link" href={s.url} target="_blank" rel="noopener noreferrer">
-          <span class="tag">{s.kind}</span><strong>{s.title}</strong>
+          <span class="tag">{s.kind}</span>
+          <strong>{s.title}</strong>
           <span aria-hidden="true">↗</span>
         </a>
       ))}
     </div>
-    <p class="muted">官方目录和各省招考机构文件优先，媒体整理仅可作为线索；真实投档结果优先核对省级发布的原表。</p>
+    <p class="muted small">官方目录和各省招考机构文件优先，媒体整理仅可作为线索；真实投档结果优先核对省级发布的原表。</p>
   </section>
 
   <section aria-labelledby="provinces-title" class="provinces-section">
-    <h2 id="provinces-title">31省官方资料入口</h2>
-    <div class="filters">
-      <label class="field">
-        <span>按省份或关键字搜索</span>
-        <input type="search" id="source-search" placeholder="例如 陕西、山东、江苏" autocomplete="off"/>
-      </label>
-      <label class="field">
-        <span>高考模式（按2026年普通类）</span>
-        <select id="source-mode">
-          <option value="">全部模式</option>
-          <option value="3+1+2">3+1+2</option>
-          <option value="3+3">3+3</option>
-          <option value="传统高考">传统高考</option>
-        </select>
-      </label>
+    <div class="panel filter-panel">
+      <div class="panel-header-line">
+        <h2 id="provinces-title">31 省官方资料入口</h2>
+        <span id="source-count" class="tag tag-red" aria-live="polite">共 {sources.provinces.length} 个地区</span>
+      </div>
+      <div class="filters">
+        <label class="field">
+          <span>按省份或关键字搜索</span>
+          <input type="search" id="source-search" placeholder="例如 陕西、山东、江苏" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>高考模式（按普通类）</span>
+          <select id="source-mode">
+            <option value="">全部模式</option>
+            <option value="3+1+2">3+1+2</option>
+            <option value="3+3">3+3</option>
+            <option value="传统高考">传统高考</option>
+          </select>
+        </label>
+      </div>
+      <div class="mode-pills" role="group" aria-label="按高考模式快选">
+        <button type="button" class="mode-pill" data-mode-pill="" aria-pressed="true">全部 ({sources.provinces.length})</button>
+        <button type="button" class="mode-pill" data-mode-pill="3+1+2" aria-pressed="false">3+1+2</button>
+        <button type="button" class="mode-pill" data-mode-pill="3+3" aria-pressed="false">3+3</button>
+        <button type="button" class="mode-pill" data-mode-pill="传统高考" aria-pressed="false">传统高考</button>
+      </div>
     </div>
-    <p id="source-count" class="muted" aria-live="polite">共整理 {sources.provinces.length} 个地区，具体数据覆盖程度见各卡片。</p>
+
     <div class="province-grid" id="source-grid">
       {sources.provinces.map((p) => (
         <article class="province-card" data-province-card data-name={p.name} data-mode={p.examMode}>
@@ -77,8 +88,8 @@ const modeNames: Record<string, string> = {
             {p.admission2026Url && (
               <a href={p.admission2026Url} target="_blank" rel="noopener noreferrer">2026投档／招生表 ↗</a>
             )}
-            {p.code === 'SN' && <a href="/gaokao/records">陕西2026高校录取实录（8校180条） ↗</a>}
-            {p.code === 'SN' && <a href="/gaokao/ranks">陕西2026官方位次查询（已机读校验） ↗</a>}
+            {p.code === 'SN' && <a class="local-hl" href="/gaokao/records">陕西2026高校录取实录（8校180条） →</a>}
+            {p.code === 'SN' && <a class="local-hl" href="/gaokao/ranks">陕西2026官方位次查询（已机读校验） →</a>}
             {p.code === 'SN' && <a href="https://www.sneea.cn/info/1027/17659.htm" target="_blank" rel="noopener noreferrer">陕西2026历史一分段 ↗</a>}
             {p.code === 'AH' && <a href="https://xgk.ahzsks.cn/" target="_blank" rel="noopener noreferrer">安徽官方历年录取数据查询 ↗</a>}
             {p.code === 'HE' && <a href="https://www.hbzyck.com/" target="_blank" rel="noopener noreferrer">河北志愿智能参考系统 ↗</a>}
@@ -91,10 +102,10 @@ const modeNames: Record<string, string> = {
         </article>
       ))}
     </div>
-    <p class="muted small">数据源索引核查日期：{sources.meta.version}。部分招生计划需要招生考试机构账号登录或通过官方出版物获取，不会通过虚构数据补齐。</p>
+    <p class="muted small meta-foot">数据源索引核查日期：{sources.meta.version}。部分招生计划需要招生考试机构账号登录或通过官方出版物获取，不会通过虚构数据补齐。</p>
   </section>
 
-  <section class="panel" aria-labelledby="guidance-title">
+  <section class="panel guidance" aria-labelledby="guidance-title">
     <h2 id="guidance-title">怎样才算“真实能用”的志愿推荐？</h2>
     <ol>
       <li>按本省当年一分一段表取得<strong>对应科类或首选科目的真实位次</strong>。</li>
@@ -112,10 +123,18 @@ const modeNames: Record<string, string> = {
   const mode = document.querySelector<HTMLSelectElement>('#source-mode');
   const count = document.querySelector<HTMLElement>('#source-count');
   const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-province-card]'));
+  const pills = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-mode-pill]'));
+
+  function syncPills(activeMode: string) {
+    for (const p of pills) {
+      p.setAttribute('aria-pressed', String((p.dataset.modePill ?? '') === activeMode));
+    }
+  }
 
   function filterCards() {
     const q = (search?.value || '').trim().toLocaleLowerCase();
     const m = mode?.value || '';
+    syncPills(m);
     let visible = 0;
     for (const card of cards) {
       const matches = (!q || (card.dataset.name || '').toLocaleLowerCase().includes(q))
@@ -125,29 +144,170 @@ const modeNames: Record<string, string> = {
     }
     if (count) count.textContent = '符合条件：' + visible + ' / ' + cards.length + ' 个地区';
   }
+
   search?.addEventListener('input', filterCards);
   mode?.addEventListener('change', filterCards);
+  pills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      if (mode) mode.value = pill.dataset.modePill ?? '';
+      filterCards();
+    });
+  });
 </script>
 
 <style>
-  .page-head { margin-bottom: var(--space-4); }
-  .source-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
-  .national, .provinces-section { margin-top: var(--space-6); }
-  .national h2 { margin-top: 0; }
-  .national-grid { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-  .national-link { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--paper); padding: var(--space-3); text-decoration: none; }
-  .national-link span:last-child { margin-left: auto; }
-  .national-link:hover, .province-card a:hover { color: var(--blue); }
-  .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-3); margin: var(--space-3) 0; }
-  .field { display: grid; gap: var(--space-1); font-weight: 600; }
-  .field input, .field select { min-height: 44px; min-width: 0; width: 100%; max-width: 100%; padding: var(--space-2) var(--space-3); font: inherit; color: var(--ink); background: var(--card); border: 1.5px solid var(--ink); border-radius: var(--radius-sm); }
-  .province-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 275px), 1fr)); gap: var(--space-3); }
-  .province-card { min-width: 0; padding: var(--space-3) var(--space-4); background: var(--card); border: 1.5px solid var(--ink); border-radius: var(--radius); }
-  .province-card[hidden] { display: none; }
-  .card-top { display: flex; align-items: center; gap: var(--space-2); justify-content: space-between; }
-  .card-top h3 { margin: 0; }
-  .small { font-size: 0.9rem; }
-  .province-card .small { margin: var(--space-2) 0; }
-  .links { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); overflow-wrap: anywhere; }
-  .links a { min-height: 33px; padding: 2px 0; }
+  .national,
+  .provinces-section,
+  .guidance {
+    margin-top: var(--space-5);
+  }
+
+  .national h2,
+  .filter-panel h2,
+  .guidance h2 {
+    margin-top: 0;
+  }
+
+  .national-grid {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    margin-bottom: var(--space-3);
+  }
+
+  .national-link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--ink);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    padding: var(--space-3);
+    text-decoration: none;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+  }
+
+  .national-link span:last-child {
+    margin-left: auto;
+  }
+
+  .national-link:hover {
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  .filter-panel {
+    margin-bottom: var(--space-4);
+  }
+
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+
+  .field {
+    display: grid;
+    gap: var(--space-1);
+    font-weight: 600;
+  }
+
+  .field input,
+  .field select {
+    min-height: 44px;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    padding: var(--space-2) var(--space-3);
+    font: inherit;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1.5px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+  }
+
+  .mode-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .mode-pill {
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+
+  .mode-pill[aria-pressed='true'] {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .province-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 1fr));
+    gap: var(--space-3);
+  }
+
+  .province-card {
+    min-width: 0;
+    padding: var(--space-4);
+    background: var(--card);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .province-card[hidden] {
+    display: none;
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    justify-content: space-between;
+  }
+
+  .card-top h3 {
+    margin: 0;
+    font-family: var(--font-display);
+  }
+
+  .province-card .small {
+    margin: var(--space-2) 0;
+  }
+
+  .links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+    overflow-wrap: anywhere;
+  }
+
+  .links a {
+    min-height: 30px;
+    padding: 2px 0;
+    font-size: 0.9rem;
+  }
+
+  .links a.local-hl {
+    color: var(--red);
+    font-weight: 600;
+  }
+
+  .meta-foot {
+    margin-top: var(--space-4);
+  }
 </style>

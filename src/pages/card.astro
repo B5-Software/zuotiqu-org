@@ -1,0 +1,355 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="准考证与成绩单生成器"
+  description="自由定制做题区综合考场准考证或期末成绩单，设置六维做题能力与红笔批注，一键导出高清 PNG 分享图。"
+>
+  <header class="page-head">
+    <p class="page-kicker">卷七 · 考场身份印制处</p>
+    <h1>准考证 & 成绩单生成器</h1>
+    <p class="lead">
+      切换「准考证」或「期末成绩单」样式，调出你的六维做题参数与专属红笔评语，导出为 1080×1440 考卷卡片保存或分享。全部在本机渲染，不上传任何信息。
+    </p>
+  </header>
+
+  <div class="card-studio">
+    <section class="panel form-side" aria-label="定制卡片参数">
+      <div class="panel-header-line">
+        <h2>编辑考籍信息</h2>
+        <button id="c-random" class="btn small-btn" type="button">一键随机人格 ↻</button>
+      </div>
+
+      <div class="mode-switch" role="group" aria-label="选择卡片模式">
+        <button type="button" class="btn" data-card-mode="admit" aria-pressed="true">准考证模式</button>
+        <button type="button" class="btn" data-card-mode="report" aria-pressed="false">成绩单模式</button>
+      </div>
+
+      <div class="form-grid">
+        <label>
+          <span>考生姓名 / 昵称</span>
+          <input id="c-name" type="text" maxlength="20" />
+        </label>
+        <label>
+          <span>考号编号</span>
+          <input id="c-no" type="text" maxlength="24" />
+        </label>
+        <label>
+          <span>考场与座号</span>
+          <input id="c-room" type="text" maxlength="32" />
+        </label>
+        <label>
+          <span>做题流派</span>
+          <select id="c-archetype">
+            <option value="小镇做题家">小镇做题家</option>
+            <option value="深夜台灯党">深夜台灯党</option>
+            <option value="摸鱼幸存者">摸鱼幸存者</option>
+            <option value="洛必达信徒">洛必达信徒</option>
+            <option value="题外散步派">题外散步派</option>
+            <option value="早八打卡人">早八打卡人</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="sliders-block">
+        <h3>六维能力指标（0–100）</h3>
+        <div id="c-sliders" class="sliders"></div>
+      </div>
+
+      <div class="form-grid">
+        <label>
+          <span>预设红笔批注</span>
+          <select id="c-remark-preset">
+            <option value="">选择一条内置批注…</option>
+            <option value="步骤写得很满，可惜题目本身没问你人生的意义。">步骤写得很满，可惜题目本身没问你人生的意义。</option>
+            <option value="草稿纸正反两面写得像印刷体，建议下课去操场走两圈。">草稿纸正反两面写得像印刷体，建议下课去操场走两圈。</option>
+            <option value="居然试图用拉格朗日乘数法计算生活幸福度，属于降维打击。">居然试图用拉格朗日乘数法计算生活幸福度，属于降维打击。</option>
+            <option value="及格万岁，多出来的分数用来慢慢吃一顿晚饭。">及格万岁，多出来的分数用来慢慢吃一顿晚饭。</option>
+            <option value="不要拿别人的 2B 答题卡，去对自己的开放主观题。">不要拿别人的 2B 答题卡，去对自己的开放主观题。</option>
+            <option value="离开排名表以后，该生在自由题区表现极为优异。">离开排名表以后，该生在自由题区表现极为优异。</option>
+          </select>
+        </label>
+        <label>
+          <span>印章文字</span>
+          <input id="c-stamp" type="text" maxlength="12" />
+        </label>
+        <label class="span-2">
+          <span>自定义红笔批注内容</span>
+          <input id="c-remark" type="text" maxlength="80" />
+        </label>
+      </div>
+
+      <div class="studio-actions">
+        <button id="c-download" class="btn btn-primary" type="button">下载高清 PNG 分享图 →</button>
+      </div>
+      <p id="c-status" class="muted small" role="status"></p>
+    </section>
+
+    <section class="preview-side" aria-label="实时卡片预览">
+      <div id="c-preview" class="panel card-preview"></div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { mountCardGenerator } from '../lib/card/ui';
+  mountCardGenerator();
+</script>
+
+<style is:global>
+  .card-studio {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: var(--space-5);
+    align-items: start;
+  }
+
+  .form-side h2,
+  .sliders-block h3 {
+    margin-top: 0;
+  }
+
+  .small-btn {
+    min-height: 36px;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.84rem;
+  }
+
+  .mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+  }
+
+  .mode-switch [aria-pressed='true'] {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+
+  .form-grid label {
+    display: grid;
+    gap: var(--space-1);
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  .form-grid .span-2 {
+    grid-column: span 2;
+  }
+
+  .form-grid input,
+  .form-grid select {
+    min-height: 42px;
+    width: 100%;
+    padding: 0.35rem 0.65rem;
+    border: 1.5px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .sliders-block {
+    margin: var(--space-4) 0;
+    padding: var(--space-3);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+  }
+
+  .sliders-block h3 {
+    font-size: 0.96rem;
+    margin-bottom: var(--space-3);
+    color: var(--red);
+  }
+
+  .sliders {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .slider-row {
+    display: grid;
+    grid-template-columns: 6.8em 1fr 2.5em;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 0.86rem;
+  }
+
+  .slider-row input {
+    width: 100%;
+    accent-color: var(--red);
+  }
+
+  .slider-row strong {
+    text-align: right;
+    font-family: var(--font-mono);
+  }
+
+  .studio-actions {
+    margin-top: var(--space-4);
+  }
+
+  .studio-actions .btn {
+    width: 100%;
+  }
+
+  .card-preview {
+    padding: 0;
+    overflow: hidden;
+    border-top: 4px solid var(--red);
+  }
+
+  .pv-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    background: var(--paper-2);
+    border-bottom: 1.5px solid var(--rule-strong);
+    font-family: var(--font-display);
+    font-weight: 900;
+    color: var(--red);
+  }
+
+  .pv-body {
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .pv-profile {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .pv-profile img {
+    border-radius: 50%;
+    border: 1.5px solid var(--rule-strong);
+    background: var(--paper);
+  }
+
+  .pv-info {
+    flex: 1 1 160px;
+  }
+
+  .pv-info h3 {
+    margin: 0 0 0.25rem;
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 900;
+  }
+
+  .pv-arch {
+    margin: 0 0 0.25rem;
+  }
+
+  .pv-divider {
+    height: 4px;
+    border-top: 1.5px solid var(--rule-strong);
+    border-bottom: 1.5px solid var(--rule-strong);
+    margin: var(--space-4) 0;
+  }
+
+  .pv-stats {
+    list-style: none;
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .pv-stats li {
+    display: grid;
+    grid-template-columns: 6.8em 1fr 2.4em;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 0.88rem;
+  }
+
+  .pv-bar {
+    height: 10px;
+    background: var(--paper-2);
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .pv-bar i {
+    display: block;
+    height: 100%;
+  }
+
+  .pv-stats strong {
+    text-align: right;
+    font-family: var(--font-mono);
+  }
+
+  .pv-remark {
+    margin: 0 0 var(--space-4);
+    padding: var(--space-3);
+    background: var(--red-soft);
+    border: 1.5px dashed var(--red);
+    border-radius: var(--radius-sm);
+    color: var(--red);
+    font-family: var(--font-display);
+  }
+
+  .pv-remark-title {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+
+  .pv-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .barcode {
+    width: 150px;
+    height: 30px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--ink) 0 2px,
+      transparent 2px 5px,
+      var(--ink) 5px 8px,
+      transparent 8px 10px,
+      var(--ink) 10px 11px,
+      transparent 11px 15px
+    );
+    opacity: 0.82;
+  }
+
+  @media (max-width: 900px) {
+    .card-studio {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .form-grid .span-2 {
+      grid-column: span 1;
+    }
+  }
+</style>

@@ -3,10 +3,10 @@ import { escapeHtml } from '../html';
 import { createRng } from '../rng';
 import { renderShareCard } from '../share/card';
 import { shareImage } from '../share/share';
-import { drawWorld } from './render';
+import { createFxState, drawWorld, type FxState } from './render';
 import { playEvent, setSoundEnabled } from './sound';
-import { pickFailText } from './texts';
-import { createWorld, step, VIEW, type Input, type World } from './world';
+import { pickFailText, rankTitle } from './texts';
+import { createWorld, PLAYER, step, VIEW, type Input, type World } from './world';
 
 const STEP = 1 / 60;
 const BEST_KEY = 'zuotiqu-run-best';
@@ -44,6 +44,8 @@ export function mountRun(): void {
   const hudBoost = document.getElementById('hud-boost');
   const pauseBtn = document.getElementById('run-pause') as HTMLButtonElement | null;
   const muteBtn = document.getElementById('run-mute') as HTMLButtonElement | null;
+  const touchJump = document.getElementById('touch-jump') as HTMLButtonElement | null;
+  const touchDuck = document.getElementById('touch-duck') as HTMLButtonElement | null;
   if (!canvas || !overlay) return;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -57,6 +59,7 @@ export function mountRun(): void {
   head.src = '/avatar/zuotiqu-head.svg';
 
   let world: World = createWorld(newRng());
+  let fx: FxState = createFxState();
   let state: UiState = 'ready';
   let best = readNumber(BEST_KEY);
   let jumpQueued = false;
@@ -70,6 +73,51 @@ export function mountRun(): void {
   setSoundEnabled(soundOn);
   if (muteBtn) muteBtn.textContent = soundOn ? '关闭音效' : '开启音效';
 
+  const spawnBurst = (x: number, y: number, color: string, count: number) => {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const spd = 60 + Math.random() * 140;
+      fx.particles.push({
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 40,
+        life: 0.45,
+        maxLife: 0.45,
+        size: 2.5 + Math.random() * 2.5,
+        color,
+      });
+    }
+  };
+
+  const addPopup = (text: string, color: string) => {
+    fx.popups.push({
+      x: PLAYER.x + 28,
+      y: VIEW.GROUND - world.player.bottom - 88,
+      vy: -48,
+      text,
+      color,
+      life: 0.9,
+      maxLife: 0.9,
+    });
+  };
+
+  const stepFx = (dt: number) => {
+    fx.shake = Math.max(0, fx.shake - dt * 28);
+    for (const p of fx.particles) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 320 * dt;
+      p.life -= dt;
+    }
+    fx.particles = fx.particles.filter((p) => p.life > 0);
+    for (const pop of fx.popups) {
+      pop.y += pop.vy * dt;
+      pop.life -= dt;
+    }
+    fx.popups = fx.popups.filter((p) => p.life > 0);
+  };
+
   const showOverlay = (html: string) => {
     overlay.innerHTML = html;
     overlay.hidden = false;
@@ -82,20 +130,22 @@ export function mountRun(): void {
 
   const readyHtml = () => `
     <div class="overlay-card">
+      <p class="tag tag-red">考场体测开始</p>
       <h2>准备开跑</h2>
-      <p class="hint">空格或点击跳跃，↓ 或下半屏长按蹲下。躲开作业堆、早八闹钟、家长群通知和月考排名榜。</p>
+      <p class="hint">空格 / ↑ / 点击上半屏跳跃，↓ / 长按蹲下。躲开作业堆、早八闹钟、家长群 @ 与月考红榜。</p>
       <button class="btn btn-primary" type="button" data-action="start">开始</button>
     </div>`;
 
   const pausedHtml = () => `
     <div class="overlay-card">
       <h2>已暂停</h2>
-      <p class="muted">切换到别的页面时会自动暂停。</p>
+      <p class="muted">切换到别的标签页时会自动暂停。</p>
       <button class="btn btn-primary" type="button" data-action="resume">继续</button>
     </div>`;
 
   const start = () => {
     world = createWorld(newRng());
+    fx = createFxState();
     overCounted = false;
     acc = 0;
     last = performance.now();
@@ -137,12 +187,14 @@ export function mountRun(): void {
       }
     }
     const c = world.collected;
+    const title = rankTitle(score);
     failText = pickFailText(world.deadBy, newRng());
     showOverlay(`
       <div class="overlay-card">
         <p class="stamp">卷度 ${score}</p>
+        <p class="rank-line">本局段位：<strong>${escapeHtml(title)}</strong></p>
         <p class="event-text">${escapeHtml(failText)}</p>
-        <p class="muted">最高 ${best} · 本局收集：${Object.entries(COLLECT_LABEL)
+        <p class="muted small">最高 ${best} · 本局收集：${Object.entries(COLLECT_LABEL)
           .map(([k, label]) => `${label} ${c[k as keyof typeof c]}`)
           .join(' · ')}</p>
         <div class="overlay-actions">
@@ -156,7 +208,38 @@ export function mountRun(): void {
   };
 
   const handleEvents = (w: World) => {
-    for (const e of w.events) playEvent(e);
+    for (const e of w.events) {
+      playEvent(e);
+      if (e.type === 'jump') {
+        spawnBurst(PLAYER.x + 15, VIEW.GROUND - 2, '#1e4b8f', 6);
+      } else if (e.type === 'pickup') {
+        const label =
+          e.kind === 'perfect'
+            ? '+50 满分!'
+            : e.kind === 'coffee'
+              ? '咖啡提速!'
+              : e.kind === 'draft'
+                ? '草稿纸护盾!'
+                : '洛必达无敌!';
+        const color =
+          e.kind === 'perfect'
+            ? '#b45309'
+            : e.kind === 'coffee'
+              ? '#8a5a00'
+              : e.kind === 'draft'
+                ? '#1e4b8f'
+                : '#1e6b45';
+        addPopup(label, color);
+        spawnBurst(PLAYER.x + 20, VIEW.GROUND - w.player.bottom - 50, color, 8);
+      } else if (e.type === 'shield') {
+        fx.shake = 5;
+        addPopup('护盾抵消!', '#1e4b8f');
+        spawnBurst(PLAYER.x + 20, VIEW.GROUND - w.player.bottom - 40, '#1e4b8f', 10);
+      } else if (e.type === 'hit') {
+        fx.shake = 9;
+        spawnBurst(PLAYER.x + 20, VIEW.GROUND - w.player.bottom - 40, '#b91c22', 14);
+      }
+    }
   };
 
   const updateHud = () => {
@@ -174,6 +257,7 @@ export function mountRun(): void {
       while (acc >= STEP && state === 'playing') {
         const input: Input = { jump: jumpQueued, duck: duckHeld };
         step(world, input, STEP);
+        stepFx(STEP);
         jumpQueued = false;
         acc -= STEP;
         handleEvents(world);
@@ -182,8 +266,10 @@ export function mountRun(): void {
           break;
         }
       }
+    } else if (fx.particles.length || fx.popups.length || fx.shake > 0) {
+      stepFx(dt);
     }
-    drawWorld(ctx, world, { head: head.complete && head.naturalWidth > 0 ? head : null });
+    drawWorld(ctx, world, { head: head.complete && head.naturalWidth > 0 ? head : null }, fx);
     updateHud();
     requestAnimationFrame(frame);
   };
@@ -195,7 +281,7 @@ export function mountRun(): void {
     try {
       const blob = await renderShareCard({
         kicker: '做题区快跑 · 做题区.org',
-        title: `卷度 ${world.score}`,
+        title: `卷度 ${world.score} · ${rankTitle(world.score)}`,
         lines: [
           failText,
           `本局收集：满分卷 ${c.perfect} · 咖啡 ${c.coffee} · 草稿纸 ${c.draft} · 洛必达 ${c.lhopital}`,
@@ -255,7 +341,7 @@ export function mountRun(): void {
         await (stage as FsStage).webkitRequestFullscreen?.();
       }
     } catch {
-      // 浏览器拒绝全屏（例如没有用户手势）时保持原样
+      // 浏览器拒绝全屏时保持原样
     }
     updateFsLabel();
   };
@@ -319,6 +405,19 @@ export function mountRun(): void {
   canvas.addEventListener('pointerup', releaseDuck);
   canvas.addEventListener('pointercancel', releaseDuck);
   canvas.addEventListener('pointerleave', releaseDuck);
+
+  touchJump?.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (state === 'ready' || state === 'over') start();
+    else if (state === 'playing') jumpQueued = true;
+  });
+  touchDuck?.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    duckHeld = true;
+  });
+  touchDuck?.addEventListener('pointerup', releaseDuck);
+  touchDuck?.addEventListener('pointercancel', releaseDuck);
+  touchDuck?.addEventListener('pointerleave', releaseDuck);
 
   pauseBtn?.addEventListener('click', () => {
     if (state === 'playing') pause();

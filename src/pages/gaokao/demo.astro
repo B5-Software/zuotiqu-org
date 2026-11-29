@@ -1,17 +1,21 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import DisclaimerBar from '../../components/DisclaimerBar.astro';
+import GaokaoSubnav from '../../components/GaokaoSubnav.astro';
 import { disclaimers } from '../../config/site';
 ---
 
 <BaseLayout title="演示版模拟志愿（虚构数据）" description="按省份、分数或位次，参考冲、稳、保。计算全部在本机完成，不上传成绩。">
   <header class="page-head">
+    <p class="page-kicker">卷五 · 隔离演示区</p>
     <h1>演示版模拟志愿（虚构数据）</h1>
     <p class="lead">
       输入省份、分数或位次，以及选科，按近几年的位次给出冲、稳、保参考。计算全部在你的浏览器里完成。
-      要查院校，可以去<a href="/gaokao/schools">院校查询</a>。
+      要查虚构演示院校，可以去<a href="/gaokao/schools">院校演示查询</a>。
     </p>
   </header>
+
+  <GaokaoSubnav active="demo" />
 
   <div class="warn demo-banner" role="note">
     <strong>重要：当前原版模拟志愿仍是演示功能，学校及投档数据为虚构，不能指导真实高考填报。</strong>

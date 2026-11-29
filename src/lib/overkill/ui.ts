@@ -5,32 +5,56 @@ import { shareImage } from '../share/share';
 import { fieldsFor, generateFromInput, listTemplates, randomValuesFor, type OverkillResult } from './engine';
 import type { Values } from './templates';
 
+function tierMeter(tier: number): string {
+  const bars = Array.from({ length: 5 }, (_, i) => `<i class="${i < tier ? 'on' : ''}"></i>`).join('');
+  return `<span class="tier-meter" aria-label="降维指数 ${tier}/5">${bars}<span>${tier}/5</span></span>`;
+}
+
 function renderProblem(r: OverkillResult): string {
   const solutions = r.solutions
     .map(
       (s, i) => `
         <li class="solution">
-          <h3>解法 ${i + 1}：${escapeHtml(s.title)} <span class="tag">降维指数 ${s.tier}/5</span></h3>
+          <div class="solution-head">
+            <h3><span class="sol-num">解 ${i + 1}</span>${escapeHtml(s.title)}</h3>
+            ${tierMeter(s.tier)}
+          </div>
           <ol class="steps">${s.steps.map((step) => `<li>${mixedToHtml(step)}</li>`).join('')}</ol>
         </li>`,
     )
     .join('');
+
   return `
+    <div class="sheet-top">
+      <span>科目：荒诞应用数学</span>
+      <span>难度：<strong class="tag">${escapeHtml(r.grade)}</strong></span>
+      <span>核验：<strong>mathjs 精确校验通过</strong></span>
+    </div>
     <header class="problem-head">
-      <span class="tag">${escapeHtml(r.grade)}</span>
-      <h2>${escapeHtml(r.title)}</h2>
+      <div>
+        <span class="tag tag-red">本题原型 · ${escapeHtml(r.grade)}</span>
+        <h2>${escapeHtml(r.title)}</h2>
+      </div>
+      <div class="score-box">
+        <span>降维评级</span>
+        <strong>T${r.tier}</strong>
+      </div>
     </header>
-    <p class="statement">${mixedToHtml(r.statement)}</p>
+    <div class="statement-box">
+      <span class="q-mark">【原题】</span>
+      <p class="statement">${mixedToHtml(r.statement)}</p>
+    </div>
     <ol class="solutions">${solutions}</ol>
     <div class="answer">
-      <span class="label">正确答案</span>
-      <span class="value">${mixedToHtml(r.answer)}</span>
-    </div>
-    <div class="verdict">
+      <div class="answer-left">
+        <span class="label">标准答案（已核验）</span>
+        <span class="value">${mixedToHtml(r.answer)}</span>
+      </div>
       <span class="stamp" data-rating>${escapeHtml(r.rating)}</span>
     </div>
     <div class="actions">
-      <button class="btn btn-primary" type="button" data-share>生成分享图</button>
+      <button class="btn btn-primary" type="button" data-share>生成分享批改图</button>
+      <button class="btn" type="button" data-copy>复制纯文本解答</button>
     </div>
     <p class="muted status" role="status" data-status></p>
   `;
@@ -38,6 +62,7 @@ function renderProblem(r: OverkillResult): string {
 
 export function mountOverkill(): void {
   const select = document.getElementById('template') as HTMLSelectElement | null;
+  const pillsWrap = document.getElementById('template-pills');
   const form = document.getElementById('overkill-form') as HTMLFormElement | null;
   const fieldsBox = document.getElementById('fields') as HTMLElement | null;
   const fillBtn = document.getElementById('fill-random') as HTMLButtonElement | null;
@@ -47,6 +72,14 @@ export function mountOverkill(): void {
   if (!select || !form || !fieldsBox || !fillBtn || !randomBtn || !out) return;
 
   const templateIds = listTemplates().map((t) => t.id);
+
+  const syncPills = (activeId: string) => {
+    if (!pillsWrap) return;
+    pillsWrap.querySelectorAll<HTMLButtonElement>('button[data-tid]').forEach((btn) => {
+      const on = btn.dataset.tid === activeId;
+      btn.setAttribute('aria-pressed', String(on));
+    });
+  };
 
   const setError = (msg: string) => {
     if (errorEl) errorEl.textContent = msg;
@@ -90,9 +123,30 @@ export function mountOverkill(): void {
       const result = generateFromInput(id, values);
       out.innerHTML = renderProblem(result);
       out.querySelector<HTMLButtonElement>('[data-share]')?.addEventListener('click', (event) => onShare(event, result));
+      out.querySelector<HTMLButtonElement>('[data-copy]')?.addEventListener('click', () => onCopy(result));
       setError('');
     } catch (err) {
       setError(err instanceof Error ? err.message : '生成失败');
+    }
+  };
+
+  const onCopy = async (r: OverkillResult) => {
+    const status = out.querySelector<HTMLElement>('[data-status]');
+    const lines = [
+      `【${r.grade} · ${r.title}】${toPlain(r.statement)}`,
+      '',
+      ...r.solutions.map(
+        (s, i) => `解法 ${i + 1}：${s.title}（降维指数 ${s.tier}/5）\n` + s.steps.map((st, j) => `  ${j + 1}. ${toPlain(st)}`).join('\n'),
+      ),
+      '',
+      `标准答案：${toPlain(r.answer)}`,
+      `批注：${r.rating} · 做题区.org`,
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      if (status) status.textContent = '解答过程已复制到剪贴板。';
+    } catch {
+      if (status) status.textContent = '复制失败，请手动选中复制。';
     }
   };
 
@@ -120,14 +174,30 @@ export function mountOverkill(): void {
     }
   };
 
-  select.addEventListener('change', () => {
-    if (!select.value) {
+  const selectTemplate = (id: string, autoSolve = false) => {
+    select.value = id;
+    syncPills(id);
+    if (!id) {
       fieldsBox.innerHTML = '<p class="muted">选择一个具体题型后，可以输入自己的题目参数。想要随机题目，点"随机一题"。</p>';
       setError('');
       return;
     }
-    renderFields(select.value);
+    renderFields(id);
     setError('');
+    if (autoSolve) {
+      show(id, readValues(id) ?? {});
+    }
+  };
+
+  select.addEventListener('change', () => {
+    selectTemplate(select.value, false);
+  });
+
+  pillsWrap?.querySelectorAll<HTMLButtonElement>('button[data-tid]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.tid ?? '';
+      if (id) selectTemplate(id, true);
+    });
   });
 
   form.addEventListener('submit', (event) => {
@@ -156,6 +226,7 @@ export function mountOverkill(): void {
   randomBtn.addEventListener('click', () => {
     const id = templateIds[Math.floor(Math.random() * templateIds.length)];
     select.value = id;
+    syncPills(id);
     renderFields(id);
     const values = randomValuesFor(id);
     fillFields(id, values);
@@ -163,6 +234,7 @@ export function mountOverkill(): void {
   });
 
   select.value = templateIds[0];
+  syncPills(templateIds[0]);
   renderFields(templateIds[0]);
   show(templateIds[0], readValues(templateIds[0]) ?? {});
 }

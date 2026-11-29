@@ -5,61 +5,98 @@ import { site } from '../config/site';
 
 <BaseLayout title="关于与致谢" description="做题区.org 的项目说明、致谢与许可证。">
   <header class="page-head">
+    <p class="page-kicker">卷尾附注 · 命题说明</p>
     <h1>关于与致谢</h1>
     <p class="lead">
-      做题区.org 是一个讽刺"唯分数论"和内卷文化的整活网站。我们讽刺的是评价体系，不是做题的人。
+      做题区.org 是一个讽刺「唯分数论」和内卷文化的整活网站。我们讽刺的是把人简化为名次的评价体系，不是努力做题的人。
     </p>
   </header>
 
-  <section class="panel">
-    <h2>站内内容</h2>
+  <section class="panel sec">
+    <h2>站内模块目录</h2>
     <ul>
-      <li><a href="/wiki">黑话 Wiki</a>：做题区与学生黑话词典，词条可以投稿。</li>
-      <li><a href="/chaogang">超纲解法生成器</a>：给简单题配一套用不着的高阶解法。</li>
-      <li><a href="/restart">做题区版人生重开</a>：玩法灵感来自 lifeRestart，内容与引擎为本站原创。</li>
-      <li><a href="/run">做题区快跑</a>：无尽跑酷。</li>
-      <li><a href="/gaokao">模拟志愿</a> 与 <a href="/gaokao/schools">院校查询</a>：当前为演示数据。</li>
-      <li>ZTQI 做题区指数量表：未经验证的自评量表，入口在首页。</li>
+      <li><a href="/wiki">黑话 Wiki</a>：做题区与校园内卷词典（30 词条），支持别名检索、出处考证与 GitHub 投稿。</li>
+      <li><a href="/chaogang">超纲解法生成器</a>：15 类基础题配高阶数学解法，答案由 <code>mathjs</code> 实算校验。</li>
+      <li><a href="/restart">做题区版人生重开</a>：40 个天赋、120+ 人生事件、动态随机寿命、10 种结局与 28 项成就，附逐年年表、遗产继承与人生曲线。</li>
+      <li><a href="/run">做题区快跑</a>：Canvas 2D 无尽跑酷，躲开作业堆、早八闹钟、家长群 @ 与月考红榜。</li>
+      <li><a href="/gaokao">全国志愿资料库与高校总库</a>：覆盖全国 3,240 所高校（2026 官方名录）、31 省招考官方入口、陕西 2026 真实一分一段与 8 校 180 条官方录取实录（旧版虚构模拟器单独隔离在演示区）。</li>
+      <li><a href="/card">准考证 & 成绩单生成器</a>：定制做题区综合考场身份卡与六维成绩单，支持导出 1080×1440 PNG 分享图。</li>
+      <li><a href="/wrongbook">荒诞错题本</a>：18 道内卷思维与唯分数陷阱错题诊断，支持本地标记订正、自录错题与导出 Markdown。</li>
+      <li><a href="/omr">2B 答题卡速涂挑战赛</a>：15 题极速冲刺与 30 秒无尽涂卡，支持键鼠与触屏填涂。</li>
+      <li><a href={site.ztqiUrl}>ZTQI-72 做题区指数量表</a>：72 题 6 维度研究试验版，支持在线作答与 2B 答题卡本地识别。</li>
     </ul>
   </section>
 
-  <section class="panel">
-    <h2>致谢</h2>
+  <section class="panel sec">
+    <h2>致谢与来源</h2>
     <ul>
       <li>
-        <strong>lifeRestart</strong>（MIT 许可，版权归神戸小鳥 与 神户小德 所有）。"做题区版人生重开"的玩法灵感来自这一开源项目。本站的引擎与内容为独立编写，并未复制其代码或数据。原项目：
-        <a href="https://github.com/VickScarlet/remake" rel="noopener noreferrer" target="_blank">github.com/VickScarlet/remake</a>，网站：
-        <a href="http://liferestart.syaro.io/" rel="noopener noreferrer" target="_blank">liferestart.syaro.io</a>。
+        <strong>lifeRestart</strong>（MIT 许可，版权归神戸小鳥 与 神户小德 所有）。“做题区版人生重开”的玩法灵感来自这一开源项目。本站的引擎与内容为独立编写，并未复制其代码或数据。原项目：
+        <a href="https://github.com/VickScarlet/remake" rel="noopener noreferrer" target="_blank">github.com/VickScarlet/remake ↗</a>，网站：
+        <a href="http://liferestart.syaro.io/" rel="noopener noreferrer" target="_blank">liferestart.syaro.io ↗</a>。
       </li>
       <li>
-        黑话词条的出处见各词条页面的"出处"部分，所有链接均为投稿或检索时找到的来源。查不到出处的写"待考证"。
+        黑话词条的出处见各词条页面的“出处与考证”部分，查不到首创源头的一律诚实标注「待考证」。
       </li>
       <li>
-        "985废物引进计划"豆瓣小组、"小镇做题家"等词汇的讨论，来自公开的网络讨论与媒体报道。
+        全国高等学校名录（3,240 所）源自中华人民共和国教育部《全国高等学校名单》（截至 2026 年 6 月 17 日）及公开军队院校名录，参考并使用了开源项目
+        <a href="https://github.com/roy-tian/cn-universities" rel="noopener noreferrer" target="_blank">roy-tian/cn-universities ↗</a>（MIT 许可，Copyright (c) 2026 Roy Tian）整理的数据。
+      </li>
+      <li>
+        高考真实录取数据来自各省教育考试院与高校招生办公室公开公告；每条记录均保留年份与原始链接。
       </li>
     </ul>
   </section>
 
-  <section class="panel">
-    <h2>许可证</h2>
-    <p>代码以 {site.license.code} 许可发布。词条、文案与图像以 {site.license.content} 放弃版权。</p>
-    <p>
-      源代码：<a href={site.repoUrl} rel="noopener noreferrer" target="_blank">{site.repoUrl}</a>
-    </p>
-  </section>
+  <div class="two-col">
+    <section class="panel sec">
+      <h2>开源许可证</h2>
+      <p>代码以 <strong>{site.license.code}</strong> 许可发布；词条、文案与图像以 <strong>{site.license.content}</strong> 放弃版权。</p>
+      <p>
+        源代码仓库：<a href={site.repoUrl} rel="noopener noreferrer" target="_blank">{site.repoUrl} ↗</a>
+      </p>
+    </section>
 
-  <section class="panel">
-    <h2>关于头像与数据</h2>
-    <p>
-      "做题区" 的头像为本站原创绘制，不使用网络上未经授权的梗图或他人作品。
-    </p>
-    <p>
-      录取页面的数据目前为虚构的演示数据。收录真实省份的数据需要核对各省教育考试院的官方发布，尚未完成。页面上会有明显的提示。
-    </p>
-  </section>
-
-  <section class="panel">
-    <h2>免责声明</h2>
-    <p>本站为整活作品，与任何学校、考试机构、教育主管部门无关。ZTQI 等量表未经验证，不用于诊断、标签或排名。</p>
-  </section>
+    <section class="panel sec">
+      <h2>关于头像与免责</h2>
+      <p>
+        “做题区”头像为本站原创矢量绘制，不使用未授权的梗图或他人作品。
+      </p>
+      <p>
+        本站为整活作品，与任何学校、考试机构、教育主管部门无关。ZTQI 等量表未经验证，不用于诊断、标签或排名。
+      </p>
+    </section>
+  </div>
 </BaseLayout>
+
+<style>
+  .sec {
+    margin-bottom: var(--space-5);
+  }
+
+  .sec h2 {
+    margin-top: 0;
+    color: var(--red);
+    border-bottom: 1px dashed var(--rule);
+    padding-bottom: var(--space-1);
+  }
+
+  .sec ul {
+    margin: 0;
+    padding-left: 1.3rem;
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  @media (max-width: 720px) {
+    .two-col {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

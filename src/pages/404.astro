@@ -2,10 +2,45 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="页面不存在">
-  <section class="panel">
-    <h1>这道题没有答案</h1>
-    <p class="lead">你访问的页面不存在，可能已经被撕掉了。</p>
-    <p><a class="btn" href="/">回到首页</a></p>
+<BaseLayout title="404 · 这道题没有答案">
+  <section class="panel missing">
+    <div class="missing-top">
+      <span class="stamp">缺考 / 空白页</span>
+      <div class="score-box">
+        <span>错误码</span>
+        <strong>404</strong>
+      </div>
+    </div>
+    <h1>这道题没有答案（大概是被撕去当草稿纸了）</h1>
+    <p class="lead">
+      你访问的地址在本套模拟卷中找不到对应页码。可能是链接拼写有误，或该页已经合并进新的档案目录。
+    </p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/">回到考卷首页 →</a>
+      <a class="btn" href="/wiki">去黑话辞海逛逛</a>
+      <a class="btn btn-ghost" href="/chaogang">算一道超纲题</a>
+    </div>
   </section>
 </BaseLayout>
+
+<style>
+  .missing {
+    padding: var(--space-8) var(--space-6);
+  }
+
+  .missing-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+  }
+</style>

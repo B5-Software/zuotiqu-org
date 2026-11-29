@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import GaokaoSubnav from '../components/GaokaoSubnav.astro';
 ---
 
 <BaseLayout
@@ -7,61 +8,93 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   description="做题区.org 高考资料：全国31省官方入口、陕西2026一分一段表与8校180条高校官方录取样本，全部标明年份与来源。"
 >
   <header class="page-head">
-    <p class="eyebrow">做题区.org · 升学工具</p>
+    <p class="page-kicker">卷五 · 升学资料档案馆</p>
     <h1>志愿研究工作台</h1>
-    <p class="lead">从真实录取数据开始，而不是从编造的“冲稳保”开始。所有记录保留原始来源、年份与统计口径；只有被验证的数据才进入正式查询。</p>
+    <p class="lead">
+      从真实录取数据开始，而不是从编造的“冲稳保”开始。所有记录保留原始来源、年份与统计口径；只有被验证的数据才进入正式查询。
+    </p>
   </header>
 
+  <GaokaoSubnav active="overview" />
+
+  <dl class="gk-metrics" aria-label="真实数据覆盖概况">
+    <div class="panel">
+      <dt>全国高校总库</dt>
+      <dd>3,240 所 <span>31 省本专科/成人/军校</span></dd>
+    </div>
+    <div class="panel">
+      <dt>全国官方导航</dt>
+      <dd>31 <span>省级招考机构与一分段</span></dd>
+    </div>
+    <div class="panel">
+      <dt>陕西 2026 实测与实录</dt>
+      <dd>8 校 180 条 <span>物理/历史一分段全校验</span></dd>
+    </div>
+  </dl>
+
   <div class="warn" role="note">
-    <strong>目前的数据覆盖：</strong>全国31省官方政策与资料入口；陕西2026普通物理、历史一分一段表；
-    陕西8所高校180条2026年专业组投档／录取、专业录取样本。
-    <strong>尚无全国全量录取库及2027正式计划，本站不能判断某个2027考生“稳录取”。</strong>
+    <strong>数据边界声明：</strong>目前收录全国 31 省 3,240 所高校真实基本名录、31 省官方政策入口、陕西 2026 普通物理/历史一分一段表，以及陕西 8 所高校 180 条 2026 年专业组／专业录取样本。
+    <strong>尚无全国全量录取分数线库及 2027 正式计划，本站不能判断某个考生“稳录取”。</strong>
   </div>
 
   <section class="panel search-panel" aria-labelledby="quick-search-title">
-    <h2 id="quick-search-title">查询陕西2026年高校真实录取记录</h2>
+    <div class="panel-header-line">
+      <h2 id="quick-search-title">快速检索 · 陕西 2026 高校真实录取记录</h2>
+      <span class="tag tag-green">已校验样本</span>
+    </div>
     <form class="search-form" action="/gaokao/records" method="get">
-      <label>首选科目
+      <label>
+        <span>首选科目</span>
         <select name="track">
           <option value="物理">物理</option>
           <option value="历史">历史</option>
         </select>
       </label>
-      <label>2026年同口径高考分数
+      <label>
+        <span>2026 年同口径高考分数</span>
         <input type="number" name="score" min="0" max="750" step="1" inputmode="numeric" placeholder="例如 550（可不填）" />
       </label>
-      <label>院校或专业关键词
+      <label>
+        <span>院校或专业关键词</span>
         <input type="search" name="q" placeholder="例如 法学、生物、华北" autocomplete="off" />
       </label>
-      <button type="submit" class="btn btn-primary">打开真实录取查询</button>
+      <button type="submit" class="btn btn-primary">打开真实录取查询 →</button>
     </form>
-    <p class="muted small">这是2026分数与2026最低录取分的历史对照。2027的裸分不能直接当作2026同位次分数；查2027时应先从位次出发，核对新计划。</p>
+    <p class="muted small">这是 2026 分数与 2026 最低录取分的历史对照。跨年份应先按一分一段换算同位次，再核对当年招生计划。</p>
   </section>
 
   <section class="product-grid" aria-label="可用工具">
     <article class="panel tool">
-      <span class="tag">2026 · 已核实</span>
+      <span class="tag tag-green">2026 · 3,240 所</span>
+      <h2>全国高校总库</h2>
+      <p>覆盖全国 31 省普通本专科、成人高校与军队院校，支持 985/211/双一流、公办民办、城市与标识码检索。</p>
+      <a class="tool-link" href="/gaokao/schools">检索全国高校 →</a>
+    </article>
+    <article class="panel tool">
+      <span class="tag tag-green">2026 · 已核实</span>
       <h2>陕西高考位次查询</h2>
-      <p>输入陕西普通类物理或历史成绩，查同分人数及全省位次范围。没有精确名次就明确显示范围。</p>
-      <a href="/gaokao/ranks">打开位次查询 →</a>
+      <p>输入陕西普通类物理或历史成绩，查同分人数及全省位次范围。没有精确名次就明确显示范围，不做虚构插值。</p>
+      <a class="tool-link" href="/gaokao/ranks">打开位次查询 →</a>
     </article>
     <article class="panel tool">
-      <span class="tag">8校 · 180条</span>
+      <span class="tag tag-green">8 校 · 180 条</span>
       <h2>陕西高校录取实录</h2>
-      <p>专业组与专业分开标注，支持学校和专业搜索、历年最低分对照、本地收藏和导出CSV。</p>
-      <a href="/gaokao/records">检索官方录取样本 →</a>
+      <p>专业组与具体专业分开标注，支持学校和专业搜索、同分位次对照、本地收藏研究清单与导出 CSV。</p>
+      <a class="tool-link" href="/gaokao/records">检索官方录取样本 →</a>
     </article>
     <article class="panel tool">
-      <span class="tag">31省</span>
+      <span class="tag">31 省入口</span>
       <h2>全国官方资料导航</h2>
-      <p>按省份查教育考试院、一分一段、投档公开资料及部分省级官方志愿辅助系统。</p>
-      <a href="/gaokao/sources">打开全国资料库 →</a>
+      <p>按省份快速定位各省教育考试院、一分一段表、投档公开资料及部分省级官方志愿辅助系统。</p>
+      <a class="tool-link" href="/gaokao/sources">打开全国资料库 →</a>
     </article>
   </section>
 
   <section class="panel official" aria-labelledby="official-title">
-    <h2 id="official-title">陕西省考试院自己的志愿辅助系统</h2>
-    <p>2026年陕西省考试院公布的官方辅助系统可在登录后查询招生计划、往年录取、选科和专业组。它提供的数据覆盖比本站目前的高校样本更广；<strong>建议以官方系统作为实际填报前的最终核查入口。</strong></p>
+    <h2 id="official-title">陕西省教育考试院官方志愿辅助系统</h2>
+    <p>
+      陕西省考试院公布的官方辅助系统可在登录后查询招生计划、往年录取、选科和专业组。它提供的数据覆盖比本站目前的高校样本更广；<strong>建议以官方系统作为实际填报前的最终核查入口。</strong>
+    </p>
     <p class="muted small">需使用高考报名号或准考证号和报名密码登录。本站不会索取或保存这些信息，也不与该系统交换登录凭据。</p>
     <div class="button-links">
       <a class="btn" href="https://www.sneac.com/info/1003/18752.htm" target="_blank" rel="noopener noreferrer">查看考试院官方操作指南 ↗</a>
@@ -78,34 +111,168 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <li><strong>排序：</strong>尊重实际专业意向与风险容忍度，不依据单一年份机械判断“冲稳保”。</li>
       <li><strong>提交：</strong>仅通过本省官方系统完成正式志愿填报；本站导出的文件只是研究清单。</li>
     </ol>
-    <p class="muted small">陕西2026年普通本科批实行平行志愿，设45个院校专业组志愿，每组最多6个专业志愿及组内调剂表态。2027应以当年考试院公告为准。</p>
-    <p><a href="https://www.sneac.com/info/1020/18733.htm" target="_blank" rel="noopener noreferrer">查看陕西2026年招生工作政策解读 ↗</a></p>
+    <p class="muted small">陕西 2026 年普通本科批实行平行志愿，设 45 个院校专业组志愿，每组最多 6 个专业志愿及组内调剂表态。实际填报应以当年考试院公告为准。</p>
+    <p><a href="https://www.sneac.com/info/1020/18733.htm" target="_blank" rel="noopener noreferrer">查看陕西 2026 年招生工作政策解读 ↗</a></p>
   </section>
 
-  <p class="muted small legacy">过去的随机演示数据与虚构院校已从本入口移除。为了测试算法，仍保留一个明确标识的 <a href="/gaokao/demo">演示模拟器</a>；其任何结果都不能用于志愿填报。</p>
+  <p class="muted small legacy">
+    过去的随机演示数据已从主入口隔离。为了演示位次换算与分档算法，仍保留明确标识的
+    <a href="/gaokao/demo">冲稳保演示模拟器</a>；其院校和分数线均为虚构，不能用于真实志愿填报。
+  </p>
 </BaseLayout>
 
 <style>
-  .page-head { margin-bottom:var(--space-4); }
-  .eyebrow { font-size:.87rem;color:var(--ink-soft);font-weight:700;letter-spacing:.06em;margin:0 0 var(--space-1); }
-  .search-panel { margin-top:var(--space-6); }
-  .search-panel h2,.official h2,.policy h2,.tool h2 {margin-top:0;}
-  .search-form { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:var(--space-3);align-items:end; }
-  .search-form label {display:grid;gap:var(--space-1);font-weight:600;}
-  .search-form input,.search-form select {min-height:44px;width:100%;min-width:0;padding:var(--space-2) var(--space-3);border:1.5px solid var(--ink);border-radius:var(--radius-sm);color:var(--ink);background:var(--card);font:inherit;}
-  .search-form button {min-height:44px;}
-  .small {font-size:.9rem;}
-  .search-panel>.muted {margin-top:var(--space-3);}
-  .product-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:var(--space-3);margin-top:var(--space-6);}
-  .tool {display:flex;flex-direction:column;gap:var(--space-2);}
-  .tool .tag {align-self:flex-start;}
-  .tool h2 {margin:0;font-size:1.15rem;}
-  .tool p {flex:1; margin:0;}
-  .tool a {margin-top:var(--space-2);font-weight:700;}
-  .official,.policy {margin-top:var(--space-6);}
-  .button-links {display:flex;flex-wrap:wrap;gap:var(--space-3);}
-  .policy ol {padding-left:1.5em;}
-  .policy li {margin:var(--space-2) 0;}
-  .legacy {margin:var(--space-6) 0;}
-  @media(max-width:560px){.search-form{grid-template-columns:1fr;}.button-links .btn{width:100%;}}
+  .gk-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: 0 0 var(--space-5);
+  }
+
+  .gk-metrics > div {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .gk-metrics dt {
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    margin-bottom: 0.2rem;
+  }
+
+  .gk-metrics dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.28rem;
+    font-weight: 900;
+    color: var(--red);
+  }
+
+  .gk-metrics dd span {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--ink-soft);
+  }
+
+  .search-panel {
+    margin-top: var(--space-5);
+  }
+
+  .search-panel h2,
+  .official h2,
+  .policy h2,
+  .tool h2 {
+    margin-top: 0;
+  }
+
+  .search-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: var(--space-3);
+    align-items: end;
+  }
+
+  .search-form label {
+    display: grid;
+    gap: var(--space-1);
+    font-weight: 600;
+  }
+
+  .search-form input,
+  .search-form select {
+    min-height: 44px;
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-2) var(--space-3);
+    border: 1.5px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    background: var(--paper);
+    font: inherit;
+  }
+
+  .search-form button {
+    min-height: 44px;
+  }
+
+  .search-panel > .muted {
+    margin-top: var(--space-3);
+    margin-bottom: 0;
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+  }
+
+  .tool {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .tool .tag {
+    align-self: flex-start;
+  }
+
+  .tool h2 {
+    margin: 0;
+    font-size: 1.18rem;
+  }
+
+  .tool p {
+    flex: 1;
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+  }
+
+  .tool-link {
+    margin-top: var(--space-2);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .official,
+  .policy {
+    margin-top: var(--space-6);
+  }
+
+  .button-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .policy ol {
+    padding-left: 1.5em;
+  }
+
+  .policy li {
+    margin: var(--space-2) 0;
+  }
+
+  .legacy {
+    margin: var(--space-6) 0 0;
+  }
+
+  @media (max-width: 720px) {
+    .gk-metrics,
+    .product-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .search-form {
+      grid-template-columns: 1fr;
+    }
+
+    .button-links .btn {
+      width: 100%;
+    }
+  }
 </style>
