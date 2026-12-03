@@ -68,13 +68,15 @@ node scripts/sync-ztqi.mjs <本地仓库路径>   # 或使用已有的本地检�
 
 ### 录取数据
 
-目前的 `public/data/gaokao/` 是由 `scripts/make-demo-gaokao.mjs` 生成的**虚构演示数据**。
+由 `scripts/make-demo-gaokao.mjs` 生成、标记为 `demo` 的数据是**虚构演示数据**，仅用于展示功能。
+
+[陕西高校录取实录](https://做题区.org/gaokao/records/)收录了 [2026 年陕西普通类本科录取样本](./public/data/gaokao/shaanxi/2026-samples.json)，共 8 所高校、180 条记录。最低分来自高校官方招生或录取公告，位次范围按陕西省教育考试院当年同科类的一分一段表计算。这不是全省全量数据，不能用来预测 2027 年的录取概率，也不能代替正式志愿填报依据。
 
 收录真实数据需要满足：
 
-- 只使用各省教育考试院和阳光高考等**官方公开**的数据，不爬取商业志愿平台
-- 每条记录带 `sourceUrl` 与 `fetchedAt`
-- 数据文件格式与校验规则见 `src/lib/gaokao/schema.ts`，`npm test` 会校验所有数据文件
+- 只使用省级教育考试院、高校招生网和阳光高考等渠道的**官方公开**数据，不爬取商业志愿平台
+- 每条记录保留 `sourceUrl`，并按对应数据格式记录采集日期（如 `fetchedAt` 或样本文件元数据中的 `createdAt`）
+- 保留原公告的统计口径，区分专业组投档最低分、专业组录取最低分和专业录取最低分；模拟志愿数据的格式与校验规则见 `src/lib/gaokao/schema.ts`
 
 ## 隐私
 
@@ -88,4 +90,4 @@ node scripts/sync-ztqi.mjs <本地仓库路径>   # 或使用已有的本地检�
 ## 致谢
 
 - 人生重开的玩法灵感来自 [lifeRestart](https://github.com/VickScarlet/remake)（MIT，版权归神戸小鳥 与 神户小德 所有）。本站的引擎与内容为独立编写。
-- 录取演示数据、院校名称全部虚构，与任何真实院校无关。
+- 仅标记为演示的数据使用虚构院校名称和分数线；录取实录的院校和数据以所附官方来源为准。
