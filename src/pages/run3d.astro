@@ -1,0 +1,567 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// 3D 版《做题区快跑》是独立构建的单文件页面（JS/CSS 全部内联）。
+// 这里在构建时把整份 HTML 通过 iframe 的 srcdoc 内联进 /run3d 页面，
+// 同一份文件也保留在 public/run3d/play/，可新窗口直接打开或全屏游玩。
+const gameFile = path.join(process.cwd(), 'public', 'run3d', 'play', 'index.html');
+let gameHtml = fs.readFileSync(gameFile, 'utf8');
+// srcdoc 文档的地址是 about:srcdoc，用 <base> 固定同源模型（GLB）的相对路径
+gameHtml = gameHtml.replace('<head>', '<head>\n    <base href="/run3d/play/" />');
+
+// 纯架空虚构设定：六城只用字母代称（B市 / S市 / Z市 / H市 / X市 / W市），地点与事件均为虚构，不对应任何现实地点或事件。
+const cities = [
+  {
+    name: 'B市',
+    title: '标准答案',
+    pursuer: '分数线',
+    sub: '低于此线，视为不存在',
+    note: '答案门 A/B/C/D：服从标准答案得分，偏离得「自我」。',
+  },
+  {
+    name: 'S市',
+    title: '价值标签',
+    pursuer: '估值线',
+    sub: '低于估值者，下架处理',
+    note: '标签扫描门：吸附标签分数翻倍但越跑越重，按 E 撕掉全部标签。',
+  },
+  {
+    name: 'Z市',
+    title: '永不停机',
+    pursuer: 'KPI',
+    sub: '本季度目标已更新：+30%',
+    note: '传送带、压机与 KPI 任务；速度不会停止上升。',
+  },
+  {
+    name: 'H市',
+    title: '答题工厂',
+    pursuer: '倒计时',
+    sub: '距离下一次考试：00:00:00',
+    note: '铃声响起全体起立，巨型钟针扫过课桌阵列。',
+  },
+  {
+    name: 'X市',
+    title: '千年阶梯',
+    pursuer: '落榜',
+    sub: '金榜题名者，只有一个',
+    note: '沿城墙跑过垛口与缺口，阶梯一级级抬升，顶端永远是下一级。',
+  },
+  {
+    name: 'W市',
+    title: '边界之外',
+    pursuer: '统一规格',
+    sub: '与标准不符者，将被修剪',
+    note: '规格门会把你压成统一尺寸，也可绕行集市；越往后，追兵越淡。',
+  },
+];
+---
+
+<BaseLayout
+  title="做题区快跑 3D"
+  description="六城 WebGL 跑酷：答案门、标签负重、KPI 压机与千年阶梯，被分数线、估值线、KPI、倒计时、落榜与统一规格追在身后——右上角后视镜里看得见它。"
+>
+  <header class="page-head">
+    <p class="page-kicker">卷四·3D 版 · 六城 WebGL 跑酷</p>
+    <h1>做题区快跑 3D</h1>
+    <p class="lead">
+      经典 2D 版 <a href="/run">《做题区快跑》</a> 的 3D 续作，两版并存、互不影响。第三人称跑过六座考场城市：
+      <code>A / D</code> 左右移动，<code>空格</code> 跳跃，<code>W / S</code> 加速减速，<code>E</code> 撕毁规则，
+      <code>Esc / P</code> 暂停；手机触屏可用屏幕上的方向、跳跃、撕毁与暂停按钮。
+    </p>
+    <div class="run3d-switch" aria-label="版本切换">
+      <span class="tag tag-red">当前：3D 六城版</span>
+      <a class="tag" href="/run">经典 2D 版（Canvas 无尽跑酷）→</a>
+    </div>
+  </header>
+
+  <section class="run3d-disclaimer warn" role="note" aria-label="架空声明">
+    <strong>架空声明：</strong>本作为纯架空虚构作品，所有城市均以字母代称（B市 / S市 / Z市 / H市 / X市 / W市），所有地点、人物、机构与事件纯属虚构，不对应任何现实地点、机构或个人，亦无任何现实影射；如有雷同，纯属巧合。
+  </section>
+
+  <section class="run3d-wrap" aria-label="做题区快跑 3D 游戏区域">
+    <div class="run3d-toolbar">
+      <div class="run3d-toolbar-title">
+        <strong>做题区快跑 3D</strong>
+        <span class="muted small">内联运行 · 键盘操作前先点一下画面</span>
+      </div>
+      <div class="run3d-actions">
+        <button id="run3d-reload" class="btn" type="button">重新载入</button>
+        <button id="run3d-fullscreen" class="btn btn-primary" type="button">全屏游玩</button>
+        <a class="btn" href="/run3d/play/" target="_blank" rel="noopener noreferrer">新窗口打开 ↗</a>
+      </div>
+    </div>
+
+    <div class="run3d-stage" id="run3d-stage">
+      <iframe
+        id="run3d-frame"
+        title="做题区快跑 3D：六城 WebGL 跑酷"
+        srcdoc={gameHtml}
+        allow="autoplay; fullscreen"
+        allowfullscreen></iframe>
+      <div class="run3d-loading" id="run3d-loading" role="status">正在装订 3D 考场…</div>
+      <button id="run3d-exit-fs" class="btn run3d-exit-fs" type="button" hidden>退出全屏</button>
+    </div>
+
+    <p class="run3d-tip muted small">
+      小提示：先点击画面，键盘才会被游戏接收。模型 <code>abstract_character_rigged.glb</code> 随站点同源加载，不请求外部服务。
+      桌面默认高画质，右上角的<b>后视镜</b>实时显示追在身后的「分数线 / 估值线 / KPI / 倒计时 / 落榜 / 统一规格」；
+      手机默认低画质（更流畅、无后视镜），可在游戏内「设置 → 画质 → 高」打开。
+    </p>
+  </section>
+
+  <section class="run3d-versions" aria-label="做题区快跑两个版本">
+    <a class="panel version-card" href="/run">
+      <span class="tag">经典版 · Canvas 2D</span>
+      <h2>做题区快跑</h2>
+      <p>在草稿纸跑道上无尽奔跑，躲开作业堆、早八闹钟、家长群 @ 与月考红榜；收集满分卷、咖啡、草稿纸与洛必达法则。</p>
+      <span class="version-cta">去玩 2D 经典版 →</span>
+    </a>
+    <div class="panel version-card version-current">
+      <span class="tag tag-red">3D 版 · WebGL</span>
+      <h2>做题区快跑 3D</h2>
+      <p>六座城市、六种追兵、六套规则：答题门、标签负重、传送带与压机、铃声冻结、千年阶梯，最后走出分数线之外。</p>
+      <span class="version-cta">你正在这里</span>
+    </div>
+  </section>
+
+  <div class="section-heading">
+    <h2>六城追兵图鉴</h2>
+    <span class="section-num">SIX CITIES · SIX PURSUERS</span>
+  </div>
+
+  <section class="run3d-cities" aria-label="六城追兵图鉴">
+    {
+      cities.map((c, i) => (
+        <article class="panel city-card">
+          <div class="city-card-head">
+            <span class="city-num">{String(i + 1).padStart(2, '0')}</span>
+            <h3>
+              {c.name} <small>· {c.title}</small>
+            </h3>
+          </div>
+          <p class="city-pursuer">
+            追兵：<strong>{c.pursuer}</strong>
+            <span class="muted">「{c.sub}」</span>
+          </p>
+          <p class="city-note">{c.note}</p>
+        </article>
+      ))
+    }
+  </section>
+
+  <section class="panel run3d-rules" aria-label="规则速览">
+    <h2>规则速览</h2>
+    <ul>
+      <li>
+        <strong>得分与达标线</strong>：吃答题卡与事件加分。达标线会随时间和排行榜刷新上涨；身后的追兵始终在逼近，低于达标线时立刻加速，差得越多追得越快。
+      </li>
+      <li>
+        <strong>追兵与「自我」</strong>：每座城市有自己的追兵。即使领先，它也会缓慢靠近（领先时减速但不会停）；你越优秀它被要求得越快，「自我」越高它追得越慢，够高时甚至能把它甩开。接近终点时，达标线还会临时上调 5%。
+      </li>
+      <li>
+        <strong>后视镜</strong>：高画质下右上角实时回望来路，能直接看到追兵墙、判罚线与「不及格」试卷从身后压上来；低画质会自动关闭以省性能。
+      </li>
+      <li>
+        <strong>自我</strong>：青色纸飞机、违规小径、写下自己的答案、撕毁规则都能提升自我；自我越高，追兵越慢，世界也越鲜艳。
+      </li>
+      <li>
+        <strong>不及格</strong>：被追兵追上或坠出赛道即不及格，可从最近检查点补考；六城各自独立，也可在标题页「选择考场」单独进入任意城市。
+      </li>
+    </ul>
+  </section>
+
+  <p class="muted note">
+    3D 版为纯浏览器本地 WebGL 游戏，不写入 localStorage、不上传成绩，与经典 2D 版的最高分和音效偏好互不影响。音效需要先点击一次画面才会启动。
+  </p>
+</BaseLayout>
+
+<script>
+  const frame = document.getElementById('run3d-frame') as HTMLIFrameElement | null;
+  const stage = document.getElementById('run3d-stage');
+  const loading = document.getElementById('run3d-loading');
+  const fsBtn = document.getElementById('run3d-fullscreen');
+  const exitBtn = document.getElementById('run3d-exit-fs');
+  const reloadBtn = document.getElementById('run3d-reload');
+  let pseudoFs = false;
+  let reloadFocus = false;
+
+  const isNativeFs = () => document.fullscreenElement === stage;
+
+  function syncFsUi() {
+    const on = isNativeFs() || pseudoFs;
+    if (fsBtn) fsBtn.textContent = on ? '退出全屏' : '全屏游玩';
+    if (exitBtn) exitBtn.hidden = !on;
+    stage?.classList.toggle('is-fs', on);
+    stage?.classList.toggle('is-pseudo-fs', pseudoFs);
+    document.documentElement.classList.toggle('run3d-lock', pseudoFs);
+  }
+
+  async function enterFs() {
+    if (!stage) return;
+    try {
+      if (stage.requestFullscreen) {
+        await stage.requestFullscreen();
+      } else {
+        throw new Error('fullscreen unsupported');
+      }
+      frame?.contentWindow?.focus();
+    } catch {
+      // iOS Safari 等不支持元素全屏的环境：退化为铺满视口的固定定位
+      pseudoFs = true;
+      syncFsUi();
+      frame?.contentWindow?.focus();
+    }
+  }
+
+  function exitFs() {
+    if (document.fullscreenElement === stage) {
+      document.exitFullscreen?.().catch(() => {});
+    }
+    pseudoFs = false;
+    syncFsUi();
+  }
+
+  fsBtn?.addEventListener('click', () => {
+    if (isNativeFs() || pseudoFs) exitFs();
+    else void enterFs();
+  });
+  exitBtn?.addEventListener('click', exitFs);
+  document.addEventListener('fullscreenchange', () => {
+    if (isNativeFs()) frame?.contentWindow?.focus();
+    syncFsUi();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && pseudoFs) exitFs();
+  });
+
+  if (frame && loading) {
+    const hide = () => {
+      loading.hidden = true;
+      if (reloadFocus) {
+        reloadFocus = false;
+        frame.contentWindow?.focus();
+      }
+    };
+    frame.addEventListener('load', hide);
+    // 监听挂上之前 srcdoc 就已经加载完成的情况
+    try {
+      if (frame.contentDocument?.readyState === 'complete' && frame.contentDocument.getElementById('game')) hide();
+    } catch {
+      // ignore
+    }
+  }
+
+  reloadBtn?.addEventListener('click', () => {
+    if (!frame || !loading) return;
+    loading.hidden = false;
+    reloadFocus = true;
+    // srcdoc 模式下重新赋值 srcdoc 即可整页重载
+    frame.srcdoc = frame.getAttribute('srcdoc') ?? frame.srcdoc;
+  });
+
+  syncFsUi();
+</script>
+
+<style>
+  .run3d-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+
+  .run3d-switch .tag {
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .run3d-wrap {
+    margin-top: var(--space-2);
+  }
+
+  .run3d-disclaimer {
+    margin: 0 0 var(--space-5);
+  }
+
+  .run3d-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+
+  .run3d-toolbar-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+
+  .run3d-toolbar-title strong {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 900;
+  }
+
+  .run3d-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .run3d-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 84vh;
+    overflow: hidden;
+    background: #05060a;
+    border: 2px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .run3d-stage iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #05060a;
+  }
+
+  .run3d-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    background: #05060a;
+    color: #efe7d2;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    letter-spacing: 0.12em;
+  }
+
+  .run3d-loading[hidden] {
+    display: none;
+  }
+
+  .run3d-exit-fs {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    z-index: 3;
+  }
+
+  .run3d-exit-fs[hidden] {
+    display: none;
+  }
+
+  .run3d-stage:fullscreen {
+    width: 100vw;
+    height: 100vh;
+    max-height: none;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .run3d-stage.is-pseudo-fs {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+  }
+
+  :global(html.run3d-lock),
+  :global(html.run3d-lock body) {
+    overflow: hidden;
+  }
+
+  .run3d-tip {
+    margin-top: var(--space-3);
+    line-height: 1.7;
+  }
+
+  .run3d-versions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+  }
+
+  .version-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+  }
+
+  a.version-card:hover {
+    color: var(--ink);
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--red);
+  }
+
+  .version-card h2 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 900;
+  }
+
+  .version-card p {
+    margin: 0;
+    flex: 1;
+    color: var(--ink-soft);
+    font-size: 0.93rem;
+  }
+
+  .version-current {
+    border-top: 3px solid var(--red);
+  }
+
+  .version-cta {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--blue);
+  }
+
+  .version-current .version-cta {
+    color: var(--red);
+  }
+
+  .run3d-cities {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .city-card {
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .city-card-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+  }
+
+  .city-num {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.82rem;
+    color: var(--red);
+  }
+
+  .city-card h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 900;
+  }
+
+  .city-card h3 small {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .city-pursuer {
+    margin: 0 0 var(--space-1);
+    font-size: 0.9rem;
+  }
+
+  .city-pursuer strong {
+    color: var(--red);
+  }
+
+  .city-pursuer .muted {
+    font-size: 0.82rem;
+  }
+
+  .city-note {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+  }
+
+  .run3d-rules {
+    margin-top: var(--space-6);
+  }
+
+  .run3d-rules h2 {
+    margin-top: 0;
+    color: var(--red);
+    border-bottom: 1px dashed var(--rule);
+    padding-bottom: var(--space-1);
+  }
+
+  .run3d-rules ul {
+    margin: 0;
+    padding-left: 1.3rem;
+    display: grid;
+    gap: var(--space-2);
+    font-size: 0.94rem;
+    color: var(--ink-soft);
+  }
+
+  .run3d-rules strong {
+    color: var(--ink);
+  }
+
+  .note {
+    margin-top: var(--space-5);
+  }
+
+  @media (max-width: 960px) {
+    .run3d-cities {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 820px) {
+    .run3d-stage {
+      aspect-ratio: auto;
+      height: min(76vh, 700px);
+      min-height: 460px;
+    }
+
+    .run3d-versions {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .run3d-cities {
+      grid-template-columns: 1fr;
+    }
+
+    .run3d-actions {
+      width: 100%;
+    }
+
+    .run3d-actions .btn {
+      flex: 1;
+      padding-left: var(--space-2);
+      padding-right: var(--space-2);
+      font-size: 0.86rem;
+      white-space: nowrap;
+    }
+  }
+</style>

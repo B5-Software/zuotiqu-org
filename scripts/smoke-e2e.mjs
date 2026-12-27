@@ -21,7 +21,12 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
 };
 
-const browser = await chromium.launch({ executablePath, headless: true });
+const browser = await chromium.launch({
+  executablePath,
+  headless: true,
+  // 让无 GPU 的无头环境也能创建 WebGL 上下文，用于 3D 版快跑冒烟检查
+  args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+});
 const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 const page = await context.newPage();
 page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
@@ -42,7 +47,8 @@ async function open(path) {
 try {
   // 首页：ZTQI 入口预留、模块卡片
   await open('/');
-  check('首页有九个模块卡片', (await page.locator('.grid-cards a.card').count()) === 9);
+  check('首页有十个模块卡片（含 3D 版快跑）', (await page.locator('.grid-cards a.card').count()) === 10);
+  check('首页有做题区快跑 3D 入口', (await page.locator('.grid-cards a.card[href="/run3d"]').count()) === 1);
   check('首页 ZTQI 入口指向 /ztqi/', (await page.locator('a[href="/ztqi/"]').count()) >= 1);
 
   const questionsResponse = page.waitForResponse((r) => r.url().endsWith('/ztqi/questions.json'), { timeout: 15000 });
@@ -103,6 +109,27 @@ try {
   }
   check('人生重开能走到结局', (await page.locator('[data-action="share"]').count()) === 1, `rounds=${rounds}`);
   check('人生重开结局有人生曲线', (await page.locator('svg.curve').count()) === 1);
+
+  // 做题区快跑 3D：内联页（iframe srcdoc）与独立页并存
+  await open('/run3d');
+  check('3D 快跑页使用内联 iframe（srcdoc）', (await page.locator('#run3d-frame[srcdoc]').count()) === 1);
+  const run3dFrame = page.frameLocator('#run3d-frame');
+  await run3dFrame.locator('#game').waitFor({ timeout: 20000 });
+  check('3D 快跑内联框架挂载了游戏画布', (await run3dFrame.locator('#game').count()) === 1);
+  await run3dFrame
+    .locator('button', { hasText: '开始考试' })
+    .first()
+    .waitFor({ timeout: 45000 })
+    .catch(() => {});
+  const run3dTitle = await run3dFrame.locator('body').innerText();
+  check('3D 快跑内联页加载出标题页', run3dTitle.includes('开始考试'), run3dTitle.slice(0, 30).replace(/\s+/g, ' '));
+  check('3D 快跑内联标题页含架空声明', run3dTitle.includes('纯架空虚构作品') && run3dTitle.includes('无任何现实影射'));
+  const page3dText = await page.locator('body').innerText();
+  check('3D 快跑页写明架空声明与字母城市', page3dText.includes('架空声明') && page3dText.includes('B市') && page3dText.includes('W市'));
+  await open('/run3d/play/');
+  check('3D 快跑独立页 /run3d/play/ 可直接打开', (await page.locator('#game').count()) === 1);
+  await open('/run');
+  check('经典 2D 版快跑仍可打开', (await page.locator('#run-canvas').count()) === 1);
 
   // 快跑：开始、跳跃、分数增长
   await open('/run');

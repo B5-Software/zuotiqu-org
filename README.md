@@ -9,7 +9,8 @@
 | `/wiki` | 黑话 Wiki | 做题区与学生黑话词典，支持搜索、分类、随机，可投稿 |
 | `/chaogang` | 超纲解法生成器 | 自己填题目参数，或随机出一题，再配一套用不着的高阶解法；答案用 mathjs 实际计算并校验 |
 | `/restart` | 做题区版人生重开 | 自选天赋、按固定总和分配属性，逐年事件、结局与成就，附人生曲线 |
-| `/run` | 做题区快跑 | 无尽跑酷，Canvas 2D 实现，支持触屏、键盘与全屏 |
+| `/run` | 做题区快跑（经典 2D） | 无尽跑酷，Canvas 2D 实现，支持触屏、键盘与全屏 |
+| `/run3d` | 做题区快跑 3D | 纯架空六城 WebGL 第三人称跑酷（城市均以字母代称：B市 / S市 / Z市 / H市 / X市 / W市），以 `iframe srcdoc` 内联页形式挂在站内；与经典 2D 版并存。独立页面在 `/run3d/play/` |
 | `/gaokao` | 模拟志愿 | 按省份、分数或位次和选科，给出冲、稳、保参考；全部在浏览器本地计算 |
 | `/gaokao/schools` | 院校查询 | 按省份、层次、地区、关键词筛选，查看近几年分数线 |
 | `/about`、`/privacy` | 关于与隐私 | 致谢、许可证、隐私说明 |
@@ -23,6 +24,16 @@ ZTQI 做题区指数量表是另一个项目。本站把它的 `site/` 静态站
 - 中文搜索使用 MiniSearch，并自定义 CJK 切词
 - 公式渲染使用 KaTeX，题目计算使用 mathjs
 - 词条使用 Astro content collections，frontmatter 由 zod 校验
+- 3D 版快跑是预构建的单文件 Three.js/React 页面（JS/CSS 内联），放在 `public/run3d/play/`，构建时由 `src/pages/run3d.astro` 读入并用 `srcdoc` 内联进站内页面
+
+## 做题区快跑 3D（内联页）怎么更新
+
+- 站内页：`/run3d` → `src/pages/run3d.astro`（页面头部、全屏/重载工具栏、2D/3D 版本切换、六城图鉴与规则）。
+- 游戏本体：`public/run3d/play/index.html`（单个自包含 HTML，JS/CSS 全部内联）与 `public/run3d/play/models/abstract_character_rigged.glb`。
+- `src/pages/run3d.astro` 在构建时读取 `public/run3d/play/index.html`，在 `<head>` 注入 `<base href="/run3d/play/" />` 后把整份 HTML 写进 iframe 的 `srcdoc`；模型等相对资源从同源 `/run3d/play/` 加载，不请求外网。
+- 同一份 `index.html` 也可直接访问 `/run3d/play/`（页面上的「新窗口打开」）。
+- 更新游戏时，把 3D 版快跑项目重新 `npm run build`，用产物 `dist/index.html` 与 `dist/models/` 覆盖 `public/run3d/play/` 即可（不需要带 `_headers`）。
+- **架空声明**：3D 版是纯架空虚构作品，城市只用字母代称（B市 / S市 / Z市 / H市 / X市 / W市），地标、分区、人物与事件纯属虚构，无任何现实影射。站内页 `/run3d`、游戏标题页/加载页/操作说明/设置里都写有声明；更新游戏时请保留这些声明与字母代称。
 
 ## 本地开发
 
@@ -80,7 +91,7 @@ node scripts/sync-ztqi.mjs <本地仓库路径>   # 或使用已有的本地检�
 
 ## 隐私
 
-本站不收集个人信息。成绩、选科和志愿只在浏览器本地计算，不会上传。本地只保存快跑的最高分和音效开关。详见 [隐私说明](https://做题区.org/privacy)。
+本站不收集个人信息。成绩、选科和志愿只在浏览器本地计算，不会上传。本地只保存 2D 版快跑的最高分和音效开关；3D 版快跑不保存任何数据。详见 [隐私说明](https://做题区.org/privacy)。
 
 ## 许可证
 

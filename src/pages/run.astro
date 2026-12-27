@@ -4,11 +4,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout title="做题区快跑" description="无尽跑酷。躲开作业堆、早八闹钟、家长群通知和月考排名榜，收集满分卷。">
   <header class="page-head">
-    <p class="page-kicker">卷四 · 草稿纸无尽体测</p>
+    <p class="page-kicker">卷四 · 经典 2D 版 · 草稿纸无尽体测</p>
     <h1>做题区快跑</h1>
     <p class="lead">
       在考卷草稿纸上无尽奔跑。<code>空格 / ↑</code> 跳跃，<code>↓</code> 俯身躲避空中通知；收集满分卷、咖啡、草稿纸与洛必达法则。
     </p>
+    <div class="run-version-switch" aria-label="版本切换">
+      <span class="tag tag-red">当前：经典 2D 版</span>
+      <a class="tag" href="/run3d">试试 3D 六城版（WebGL 跑酷）→</a>
+    </div>
   </header>
 
   <section class="run panel" aria-label="游戏区域">
@@ -74,6 +78,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 </script>
 
 <style is:global>
+  .run-version-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+
+  .run-version-switch .tag {
+    text-decoration: none;
+    cursor: pointer;
+  }
+
   .run .hud {
     display: flex;
     flex-wrap: wrap;

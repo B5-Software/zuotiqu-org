@@ -6,6 +6,7 @@ export interface SiteModule {
     | 'chaogang'
     | 'restart'
     | 'run'
+    | 'run3d'
     | 'gaokao'
     | 'zhiyaoxuebusi'
     | 'card'
@@ -53,8 +54,17 @@ export const modules: SiteModule[] = [
     code: '卷四',
     title: '做题区快跑',
     href: '/run',
-    badge: '街机 · Canvas 2D',
+    badge: '经典 2D · Canvas',
     summary: '在草稿纸跑道上飞驰，躲避作业堆、早八闹钟、家长群 @ 与月考排名榜，收集满分卷与洛必达无敌。',
+    status: 'live',
+  },
+  {
+    id: 'run3d',
+    code: '卷四·3D',
+    title: '做题区快跑 3D',
+    href: '/run3d',
+    badge: '3D · 六城 WebGL',
+    summary: '纯架空六城第三人称 3D 跑酷（城市以字母代称：B市 / S市 / Z市 / H市 / X市 / W市）：答案门、标签负重、KPI 压机、铃声冻结与千年阶梯；分数线、估值线、KPI、倒计时、落榜、统一规格追在身后，后视镜里看得见它。',
     status: 'live',
   },
   {
